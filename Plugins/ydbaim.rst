@@ -135,6 +135,21 @@ AIM can also cross reference subscripts. To search values of subscripts other th
 
 The first subscript of ``^%ydbAIMSrNrMckj7LkdFXjsHkuT91D`` is the subscript number of the cross reference, in this case 2 for the second subscript. The second subscript of ``^%ydbAIMSrNrMckj7LkdFXjsHkuT91D`` are values of the cross referenced second subscript, and the third subscript is a corresponding first subscript for the cross referenced first subscript. So ``^%ydbAIMSrNrMckj7LkdFXjsHkuT91D(2,1921,1913)=""`` says that there is a node ``^USPresidents(1913.1921)``.
 
+By default, a node is cross referenced only when it has a value. A node whose data lives in nodes below it, and which has no value of its own, is cross referenced only with a **depth**: the node is then cross referenced while it, or a node below it no deeper than the depth, has a value. For example, with nodes ``^T(A,B,"N")``, where ``^T(A,B)`` itself has no value:
+
+.. code:: none
+
+   YDB>set ^T(1,5,"N")="one",^T(2,5,"N")="two",^T(2,6)="six"
+   YDB>set xsub(1)=":",xsub(2)=":",x=$$XREFSUB^%YDBAIM("^T",.xsub,2) zwrite @x@(2,*)
+   ^%ydbAIMS6iXnd1Oy8U27ZmvPoKa986(2,6,2)=""
+   YDB>set x=$$XREFSUB^%YDBAIM("^T",.xsub,2,,,,,,,3) zwrite @x@(2,*)
+   ^%ydbAIMSSAHr5mlT15uENaLXWopvD1(2,5,1)=""
+   ^%ydbAIMSSAHr5mlT15uENaLXWopvD1(2,5,2)=""
+   ^%ydbAIMSSAHr5mlT15uENaLXWopvD1(2,6,2)=""
+   YDB>
+
+Without a depth, only ``^T(2,6)``, which has a value, is cross referenced. With a depth of 3, ``^T(1,5)`` and ``^T(2,5)`` are too. See **depth** in :ref:`xrefsub`.
+
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Example - Using a Subscript Cross Reference
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -485,7 +500,7 @@ The format for XREFSUB() is as follows:
 
 .. code:: none
 
-   XREFSUB(gbl,xsub,snum,nmonly,omitfix,stat,type,force,comment)
+   XREFSUB(gbl,xsub,snum,nmonly,omitfix,stat,type,force,comment,depth)
 
 where
 
@@ -498,6 +513,8 @@ where
 * **force** defaults to the empty string, which is equivalent to 0. A value of 1 when **type** is defaulted or zero indicates that AIM cross references should prepend a hash (``#``) to the cross reference, which forces string collation even for numbers (e.g., US zip codes). If **type** is 2, **force** should be a string specifying a transformation function for cross references (see :ref:`forcing`).
 
 * **comment**, if any value is passed by the caller, results in that value stored in the metadata of the cross reference.
+
+* **depth** is the depth of the node. It defaults to the number of subscripts of **xsub**, with which a node is cross referenced only when it has a value. A greater depth cross references a node that has no value of its own while a node below it, no deeper than the depth, has a value. For example, with **xsub** naming ``^G(A,B)`` and a depth of 3, ``^G(A,B)`` is cross referenced while it or any ``^G(A,B,x)`` has a value; a value at ``^G(A,B,x,y)`` alone is below the depth and does not count. **depth** must be an integer from the number of subscripts of **xsub** through 29, or XREFSUB() raises the ``SUBDEPTH`` error.
 
 The relationship between **type** and **force** is shown below. Combinations of values other than those shown are reserved.
 
@@ -535,6 +552,7 @@ Metadata about the cross reference itself is stored in nodes of the cross-refere
   *  \(10) if 1 or 2 means that statistics are maintained, as specified by the ``stat`` parameter.
   *  \(11) stores any value that is passed in the ``comment`` parameter.
   *  \(12) & up - triggers for KILLs of higher level nodes.
+  *  \(100+i), \(140+i) & \(180+i) - with a **depth** greater than the number of subscripts of **xsub**, the SET, ZKILL and KILL triggers of level i, for each watched level below the node down to the depth.
 
 Applications can read and use the above metadata, but should not attempt to alter it. Changes can result in unpredictable and/or undesirable behavior.
 
@@ -583,7 +601,7 @@ UNXREFDATA() and UNXREFSUB() provide an API for removing specific cross referenc
  .. code:: none
 
    DO UNXREFDATA^%YDBAIM(gbl,xsub,sep,pnum,nmonly,zpiece,omitfix,stat,type,force,recgbl,recsub)
-   DO UNXREFSUB^%YDBAIM(gbl,xsub,snum,nmonly,omitfix,stat,type,force)
+   DO UNXREFSUB^%YDBAIM(gbl,xsub,snum,nmonly,omitfix,stat,type,force,depth)
 
 where,
 
@@ -605,6 +623,8 @@ where,
 
 * **recgbl** and **recsub**, for types 4 and 6, must match the :ref:`record specification <recspec>` given to :ref:`xrefdata`.
 
+* **depth** must match the depth given to :ref:`xrefsub`.
+
 ++++++++++
 VERSION()
 ++++++++++
@@ -624,7 +644,7 @@ For example:
 .. code:: none
 
    YDB>write $$VERSION^%YDBAIM
-   7.3
+   7.4
    YDB>
 
 .. note::
