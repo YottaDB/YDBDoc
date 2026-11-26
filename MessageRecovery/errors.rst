@@ -1353,6 +1353,16 @@ Run Time Error: This indicates that an attempt was made to reference a collation
 
 Action: Ensure that the environment variable GTM_COLLATE_n is properly defined, where n is the identification number of the failing collation type. Ensure that the file referencing GTM_COLLATE_n is available to the process. Use host shell commands to verify its location and protections. Examine the executable (and/or the objects that comprise it) to determine whether it has the proper entry points. For more information, refer to the `"Internationalization" chapter of the Programmer's Guide <../ProgrammersGuide/internatn.html>`_.
 
+------------------
+COLLCHANGED
+------------------
+
+COLLCHANGED, Collation of global ^gggg in database file dddd changed while the operation was in progress
+
+Run Time Error: Another process changed the collation of global gggg in the database file dddd (for example with $$set^%GBLDEF() or $$kill^%GBLDEF()) after this process had read the collation of the global, and this process had already prepared an operation on the global with the old collation. The operation did not happen. The process now has the new collation of the global.
+
+Action: Repeat the operation. To avoid the error, change the collation of a global only while no other process is using the global.
+
 ----------------
 COLLDATAEXISTS
 ----------------
