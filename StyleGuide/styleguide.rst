@@ -1,6 +1,6 @@
 .. ###############################################################
 .. #                                                             #
-.. # Copyright (c) 2020-2024 YottaDB LLC and/or its subsidiaries.#
+.. # Copyright (c) 2020-2026 YottaDB LLC and/or its subsidiaries.#
 .. # All rights reserved.                                        #
 .. #                                                             #
 .. #     This document contains the intellectual property        #
@@ -75,7 +75,7 @@ For example:
 
 .. code-block:: none
 
-   > Shut down the Acculturation Workshop virtual machine cleanly and make three copies of the Acculturation Workshop called Paris.vmdk, Melbourne.vmdk and Santiago.vmdk.
+   > Shut down the Acculturation Guide virtual machine cleanly and make three copies of the Acculturation Guide called Paris.vmdk, Melbourne.vmdk and Santiago.vmdk.
 
    > Paris is at transaction 95 or less.
 

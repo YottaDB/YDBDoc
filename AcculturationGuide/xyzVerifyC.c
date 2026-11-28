@@ -1,5 +1,5 @@
 /* Verify ACID properties of a backed up database */
-/* This program is part of the exercises in the YottaDB Acculturation Workshop at
+/* This program is part of the exercises in the YottaDB Acculturation Guide at
    https://docs.yottadb.com/AcculturationGuide/acculturation.html and its use is
    discussed there. */
 /* For the sake of simplicity, this program does no error handling. */

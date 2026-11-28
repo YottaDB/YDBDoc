@@ -1,59 +1,63 @@
 // Verify ACID properties of a backed up database
-// This program is part of the exercises in the YottaDB Acculturation Workshop at
+// This program is part of the exercises in the YottaDB Acculturation Guide at
 // https://docs.yottadb.com/AcculturationGuide/acculturation.html and its use is discussed there.
 // For the sake of simplicity, this program does no error handling.
 package main
 
-import(
+import (
 	"fmt"
 	"os"
-	"strconv"
-	"lang.yottadb.com/go/yottadb")
+
+	"lang.yottadb.com/go/yottadb/v2"
+)
+
+// subscript returns the last subscript of n, or "" if n is nil (i.e. no more nodes)
+func subscript(n *yottadb.Node) string {
+	if n == nil {
+		return ""
+	}
+	return n.Subscript(-1)
+}
 
 func main() {
-	var tCrab, tDelta, tHorse []string // timestamps (subscripts) of ^Crab(), ^Delta(), and ^Horse() nodes
-	var errtCrab, errtDelta, errtHorse, sDelta, tmp1, tmp2, tmp3 int
-	var err error
-	var vCrab, vDelta, vHorse string // values of ^Crab(), ^Delta(), and ^Horse() nodes
+	handle := yottadb.MustInit()
+	defer yottadb.Shutdown(handle)
+	conn := yottadb.NewConn()
 
-	// Initialization
-	tCrab, tDelta, tHorse = make([]string, 1), make([]string, 1), make([]string, 1)
-	tCrab[0], tDelta[0], tHorse[0] = "0", "0","0"
-	sDelta = 0
-	defer yottadb.Exit()
+	// nCrab, nDelta, nHorse track the current ^Crab(), ^Delta(), and ^Horse() nodes as iteration proceeds
+	nCrab := conn.Node("^Crab", "0")
+	nDelta := conn.Node("^Delta", "0")
+	nHorse := conn.Node("^Horse", "0")
+	sDelta := 0
+
 	// Iterate over nodes in database and verify ACID properties
-	for ; ; {
+	for {
 		// find next nodes; if last node of all three global variables reached without any errors, quit signaling success
-		tCrab[0], err = yottadb.SubNextE(yottadb.NOTTP, nil, "^Crab", tCrab)
-		if nil != err { errtCrab = yottadb.ErrorCode(err) }
-		tDelta[0], err = yottadb.SubNextE(yottadb.NOTTP, nil, "^Delta", tDelta)
-		if nil != err { errtDelta = yottadb.ErrorCode(err) }
-		tHorse[0], err = yottadb.SubNextE(yottadb.NOTTP, nil, "^Horse", tHorse)
-		if nil != err { errtHorse = yottadb.ErrorCode(err) }
-		if errtCrab == yottadb.YDB_ERR_NODEEND && errtDelta == yottadb.YDB_ERR_NODEEND && errtHorse == yottadb.YDB_ERR_NODEEND { break }
+		nCrab = nCrab.Next()
+		nDelta = nDelta.Next()
+		nHorse = nHorse.Next()
+		if nCrab == nil && nDelta == nil && nHorse == nil {
+			break
+		}
 		// Confirm that timestamps (subscripts) of ^Crab(), ^Delta(), and ^Horse() match; if not exit with failure code
-		if tDelta[0] != tCrab[0] || tCrab[0] != tHorse[0] {
-			fmt.Println("ACID fail: tDelta=", tDelta[0], "; tCrab=", tCrab[0], "; tHorse=", tHorse[0])
-			yottadb.Exit()
+		tCrab, tDelta, tHorse := subscript(nCrab), subscript(nDelta), subscript(nHorse)
+		if tDelta != tCrab || tCrab != tHorse {
+			fmt.Println("ACID fail: tDelta=", tDelta, "; tCrab=", tCrab, "; tHorse=", tHorse)
+			yottadb.Shutdown(handle)
 			os.Exit(1)
 		}
 		// Confirm that sum of ^Crab() and ^Horse() nodes is zero; if not exit with failure code
-		vCrab, _ = yottadb.ValE(yottadb.NOTTP, nil, "^Crab", tCrab)
-		vHorse, _ = yottadb.ValE(yottadb.NOTTP, nil, "^Horse", tHorse)
-		tmp1, _ = strconv.Atoi(vCrab)
-		tmp2, _ = strconv.Atoi(vHorse)
-		if 0 != tmp1 + tmp2 {
-			fmt.Println("ACID fail: ^Crab(", tCrab[0], ")=", vCrab, "; ^Horse(", tHorse[0], ")=", vHorse)
-			yottadb.Exit()
+		vCrab, vHorse := nCrab.GetInt(), nHorse.GetInt()
+		if 0 != vCrab+vHorse {
+			fmt.Println("ACID fail: ^Crab(", tCrab, ")=", vCrab, "; ^Horse(", tHorse, ")=", vHorse)
+			yottadb.Shutdown(handle)
 			os.Exit(2)
 		}
 		// Confirm that value of ^Horse() node is equal to the sum of ^Delta() nodes from 0 through this timestamp
-		vDelta, _ = yottadb.ValE(yottadb.NOTTP, nil, "^Delta", tDelta)
-		tmp3, _ = strconv.Atoi(vDelta)
-		sDelta += tmp3
-		if sDelta != tmp2 {
-			fmt.Println("ACID fail: Sum ^Delta(0:", tDelta[0], ")=", sDelta, "^Horse(", tHorse[0], ")=", vHorse)
-			yottadb.Exit()
+		sDelta += nDelta.GetInt()
+		if sDelta != vHorse {
+			fmt.Println("ACID fail: Sum ^Delta(0:", tDelta, ")=", sDelta, "^Horse(", tHorse, ")=", vHorse)
+			yottadb.Shutdown(handle)
 			os.Exit(3)
 		}
 	}

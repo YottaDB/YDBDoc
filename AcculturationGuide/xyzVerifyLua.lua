@@ -45,7 +45,7 @@ do
     s_delta = s_delta + v_delta
     if (s_delta ~= v_horse)
     then
-       print(string.format('ACID fail: Sum ^Delta(0:%s)=%d; ^Horse(%s)=%d\n', t_delta, v_delta, t_horse, v_horse))
+       print(string.format('ACID fail: Sum ^Delta(0:%s)=%d; ^Horse(%s)=%d\n', t_delta, s_delta, t_horse, v_horse))
        os.exit(3)
     end
 end
