@@ -240,7 +240,7 @@ Type 1/3 were an earlier iteration of the same idea behind 4/6, but they were sp
 Forcing String Collation
 ------------------------
 
-In AIM cross reference globals, the cross referenced application data are subscripts. This means that the cross references are ordered by M subscript collation: the empty string, followed by `canonic numbers <../MultiLangProgGuide/programmingnotes.html#canonical-numbers>`_, followed by other strings. While this is appropriate for the majority of applications, for applications whose data can include canonic numbers and strings, cross references should be ordered as strings. Examples include United States zip codes and international telephone numbers, e.g., with default collation, the M code:
+In AIM cross reference globals, the cross referenced application data are subscripts. This means that the cross references are ordered by M subscript collation: the empty string, followed by `canonic numbers <../MultiLangProgGuide/programmingnotes.html#canonical-numbers>`_, followed by other strings. While this is appropriate for the many applications, for applications whose data can include canonic numbers and strings, cross references should be ordered as strings. Examples include United States zip codes and international telephone numbers, e.g., with default collation, the M code:
 
 .. code::
 
@@ -253,7 +253,7 @@ Creates the cross reference:
    ^%ydbAIMDxYLWlHuPLdyPGfSMaZdn8B(0,19355,2)=""
    ^%ydbAIMDxYLWlHuPLdyPGfSMaZdn8B(0,"01801",1)=""
 
-which is incorrect, as :code:`01801` should sort before :code:`19355`. Using the :code:`force` parameter:
+which is incorrect, as :code:`01801` should sort before :code:`19355`. Using the :code:`force` parameter of ``1``:
 
 .. code::
 
@@ -270,7 +270,28 @@ Notes:
 
 * Applications using AIM globals, for example, `$ORDER() <../ProgrammersGuide/functions.html#order>`_, `ydb_subscript_next_s() / ydb_subscript_next_st() <../MultiLangProgGuide/cprogram.html#ydb-subscript-next-s-ydb-subscript-next-st>`_ and related functions in other languages should remove the leading :code:`"#"` from the subscripts reported by AIM when traversing application globals, and prepend a leading :code:`"#"` to locate cross referenced data.
 
-* YottaDB recommends using 1 as the :code:`force` parameter for forcing string collation, to allow other values to be used for other types of forcing.
+.. _canonicnumber:
+
++++++++++++++++++++++++++++++++++++
+Cross Referencing by Canonic Number
++++++++++++++++++++++++++++++++++++
+
+A similar use case for AIM is having numeric data which is not stored as numeric in the M format, but still needs to be treated as numeric for sorting. For example, with a normal cross-reference, ``010`` would sort before ``1.5``, even though it is greater. This means that a look-up may not find the value; and a numeric range will give incorrect results. Passing :code:`"+"` in :code:`force`, with a :code:`type` of 0 or 4, cross references each value by its `canonic number <../MultiLangProgGuide/programmingnotes.html#canonical-numbers>`_.
+
+.. code::
+
+   YDB>set ^qty(1)="-0.25",^qty(2)="1.50",^qty(3)="010",^qty(4)=2,xref=$$XREFDATA^%YDBAIM("^qty",1,,,,,,,,"+")
+
+Each value is cross referenced as its canonic number, so the nodes collate in the order of the values:
+
+.. code::
+
+   ^%ydbAIMDgOLFhJ9DdzyMHCQK3OUkFB(0,-.25,1)=""
+   ^%ydbAIMDgOLFhJ9DdzyMHCQK3OUkFB(0,1.5,2)=""
+   ^%ydbAIMDgOLFhJ9DdzyMHCQK3OUkFB(0,2,4)=""
+   ^%ydbAIMDgOLFhJ9DdzyMHCQK3OUkFB(0,10,3)=""
+
+An application must therefore look a value up in such a cross reference by its canonic number. For example, to find the nodes whose value is ``"1.50"``, it looks up ``+"1.50"``, which is ``1.5``.
 
 .. _transformation:
 
@@ -440,7 +461,7 @@ where,
 
 * **type**, defaulting to the empty string, specifies the application schema for which AIM is being asked to compute and maintain metadata; see :ref:`schematype` and :ref:`recspec`.
 
-* **force**, defaults to the empty string. A value of 1 specifies that AIM cross references should prepend a hash (:code:`#`) to the data being cross referenced. If **type** is 2 or 6, **force** specifies a transformation function. See :ref:`forcing`.
+* **force**, defaults to the empty string. A value of 1 specifies that AIM cross references should prepend a hash (:code:`#`) to the data being cross referenced. A value of :code:`"+"` specifies that a cross reference should be the application data converted to its `canonic number <../MultiLangProgGuide/programmingnotes.html#canonical-numbers>`_. If **type** is 2 or 6, **force** specifies a transformation function. See :ref:`forcing`, :ref:`canonicnumber` and :ref:`transformation`.
 
 * **comment**, if any value is passed by the caller, results in that value stored in the metadata of the cross reference, under the piece number when **sep** is specified, since several pieces of one node share a cross reference and each may be described separately.
 
@@ -458,6 +479,9 @@ The relationship between **type** and **force** is shown below. Types 1 and 3 ar
 |           +-------------------+----------------------------+                         +-----------------------------------+                                   |
 | **force** |       **1**       | Normal schema;             |                         | Record specification;             |                                   |
 |           |                   | forced string ordering     |                         | forced string ordering            |                                   |
+|           +-------------------+----------------------------+                         +-----------------------------------+                                   |
+|           |                   | Normal schema;             |                         | Record specification;             |                                   |
+|           |      **"+"**      | canonic number ordering    |                         | canonic number ordering           |                                   |
 |           +-------------------+----------------------------+-------------------------+-----------------------------------+-----------------------------------+
 |           |                   |                            | Normal schema;          |                                   | Record specification;             |
 |           |    **Function**   |                            | transformation function |                                   | transformation function           |
@@ -644,7 +668,7 @@ For example:
 .. code:: none
 
    YDB>write $$VERSION^%YDBAIM
-   7.4
+   7.7
    YDB>
 
 .. note::
