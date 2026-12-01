@@ -8549,7 +8549,7 @@ Action: No action required.
 MLKHASHRESIZE
 --------------------
 
-MLKHASHRESIZE, LOCK hash table increased in size from aaaa to bbbb and placed in shared memory (id = mmmm)
+MLKHASHRESIZE, LOCK hash table for region rrrr (dddd) increased in size from aaaa to bbbb and placed in shared memory (id = mmmm)
 
 Operator log Information: YottaDB needed to expand a hash table used for managing LOCK information.
 
@@ -8559,7 +8559,7 @@ Action: No user action is required, but shared memory monitoring will show an ad
 MLKHASHRESIZEFAIL
 -------------------
 
-MLKHASHRESIZEFAIL, Failed to increase LOCK hash table size from aaaa to bbbb. Will retry with larger size.
+MLKHASHRESIZEFAIL, Failed to increase LOCK hash table for region rrrr (dddd) size from aaaa to bbbb. Will retry with larger size.
 
 Operator log Warning: YottaDB needed to expand a hash table used for managing LOCK information needed to be expanded, but the initial attempt failed, necessitating a retry.
 
@@ -8589,7 +8589,7 @@ Action: If LKE was not able to correct the error, immediately report the entire 
 MLKREHASH
 ----------------------
 
-MLKREHASH, LOCK hash table rebuilt for region rrrr (seed = ssss)
+MLKREHASH, LOCK hash table rebuilt for region rrrr (dddd) (seed = ssss)
 
 Run Time Information: YottaDB has detected an issue with the LOCK hash table for region rrrr and regenerated it using a new seed value ssss.
 
@@ -14534,9 +14534,9 @@ Action: ^%GBLDEF only supports TP from the $$get entry point; it does not suppor
 TPNOTACID
 ---------------
 
-TPNOTACID, tttt at xxxx violates ACID properties of a TRANSACTION and could exceed yyyy seconds; $TRESTART = zzzz and indefinite RESTARTs may occur
+TPNOTACID, tttt at xxxx violates ACID properties of a TRANSACTION and could exceed yyyy milliseconds; zzzz RESTARTs have occurred
 
-Run Time Information: YottaDB issues this message if it is executing a TP TRANSACTION in the final retry and control gets transferred out of YottaDB due to any one of the following three conditions:
+Run Time Warning: YottaDB issues this message if it is executing a TP TRANSACTION in the final retry and control gets transferred out of YottaDB due to any one of the following three conditions:
 
 1. ZSYSTEM command
 2. Entering direct mode (e.g. due to a BREAK command) or

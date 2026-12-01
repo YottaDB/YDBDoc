@@ -1990,15 +1990,15 @@ Some messages can have more than one number,, depending on where they are issued
 +-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | 150384443 | MLKCLEANED, LOCK garbage collection freed aaaa lock slots for region rrrr                                                                                              |
 +-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| 150384427 | MLKHASHRESIZE, LOCK hash table increased in size from aaaa to bbbb and placed in shared memory (id = mmmm)                                                             |
+| 150384427 | MLKHASHRESIZE, LOCK hash table for region rrrr (dddd) increased in size from aaaa to bbbb and placed in shared memory (id = mmmm)                                      |
 +-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| 150384432 | MLKHASHRESIZEFAIL, Failed to increase LOCK hash table size from aaaa to bbbb. Will retry with larger size.                                                             |
+| 150384432 | MLKHASHRESIZEFAIL, Failed to increase LOCK hash table for region rrrr (dddd) size from aaaa to bbbb. Will retry with larger size.                                      |
 +-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | 150384362 | MLKHASHTABERR, A LOCK control structure is damaged and could not be corrected. Lock entry for LLLL is invalid.                                                         |
 +-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | 150384378 | MLKHASHWRONG, A LOCK control structure has an invalid value; LOCK table failed integrity check. TTTT                                                                   |
 +-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| 150384555 | MLKREHASH, LOCK hash table rebuilt for region rrrr (seed = ssss)                                                                                                       |
+| 150384555 | MLKREHASH, LOCK hash table rebuilt for region rrrr (dddd) (seed = ssss)                                                                                                |
 +-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | 150381320 | MMBEFOREJNL, BEFORE image journaling cannot be set with MM access method in database file ffff                                                                         |
 +-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -3166,7 +3166,7 @@ Some messages can have more than one number,, depending on where they are issued
 +-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | 150383218 | TPNOSUPPORT, Operation cannot be performed while inside of a TP transaction                                                                                            |
 +-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| 150378867 | TPNOTACID, tttt at xxxx violates ACID properties of a TRANSACTION and could exceed yyyy seconds; $TRESTART = zzzz and indefinite RESTARTs may occur                    |
+| 150378864 | TPNOTACID, tttt at xxxx violates ACID properties of a TRANSACTION and could exceed yyyy milliseconds; zzzz RESTARTs have occurred                                      |
 +-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | 150376082 | TPQUIT, Cannot QUIT out of a routine with an active transaction                                                                                                        |
 +-----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
