@@ -1,7 +1,7 @@
 <!---
 .. ###############################################################
 .. #                                                             #
-.. # Copyright (c) 2022 YottaDB LLC and/or its subsidiaries.     #
+.. # Copyright (c) 2022-2026 YottaDB LLC and/or its subsidiaries.#
 .. # All rights reserved.                                        #
 .. #                                                             #
 .. # Portions Copyright (c) Fidelity National                    #
@@ -51,11 +51,11 @@ x86 GNU/Linux | Ubuntu 16.04 LTS | Recent releases of major Linux distributions 
 
 ## Installation
 
-Follow the instructions for installing GT.M in the Installation Procedure section of Chapter 2 (Installing GT.M) in the [GT.M Administration and Operations Guide](http://tinco.pair.com/bhaskar/gtm/doc/books/ao/UNIX_manual/index.html).
+Follow the instructions for installing GT.M in the Installation Procedure section of Chapter 2 (Installing GT.M) in the [GT.M Administration and Operations Guide](https://fis-gtm.sourceforge.io/manuals/ao/index.html).
 
 ## Upgrading to YottaDB r1.00
 
-As YottaDB r1.00 is an upward compatible alternative to GT.M V6.3-001A, install YottaDB and follow the instructions in the [GT.M V6.3-001A Release Notes](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-001_Release_Notes.html).
+As YottaDB r1.00 is an upward compatible alternative to GT.M V6.3-001A, install YottaDB and follow the instructions in the [GT.M V6.3-001A Release Notes](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-001_Release_Notes.html).
 
 # Change History
 

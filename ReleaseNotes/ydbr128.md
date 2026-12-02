@@ -1,7 +1,7 @@
 <!---
 .. ###############################################################
 .. #                                                             #
-.. # Copyright (c) 2019-2022 YottaDB LLC and/or its subsidiaries.#
+.. # Copyright (c) 2019-2026 YottaDB LLC and/or its subsidiaries.#
 .. # All rights reserved.                                        #
 .. #                                                             #
 .. # Portions Copyright (c) Fidelity National                    #
@@ -57,7 +57,7 @@ For free (to you) support from members of communities who run widely available a
 
 For users of YottaDB using the [Go API](https://docs.yottadb.com/MultiLangProgGuide/goprogram.html), r1.28 is a major release because it is required for production grade access to YottaDB from [Go](https://golang.org). For others, it is a minor release with a small set of enhancements anf fixes as detailed in the [complete release notes](https://gitlab.com/YottaDB/DB/YDB/-/tags/r1.28).
 
-YottadB r1.28 is upward compatible with [YottaDB r1.26](https://gitlab.com/YottaDB/DB/YDB/-/tags/r1.26), and thus upward compatible with [GT.M V6.3-006](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-006_Release_Notes.html), and [GT.M V6.3-007](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-007_Release_Notes.html).
+YottadB r1.28 is upward compatible with [YottaDB r1.26](https://gitlab.com/YottaDB/DB/YDB/-/tags/r1.26), and thus upward compatible with [GT.M V6.3-006](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-006_Release_Notes.html), and [GT.M V6.3-007](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-007_Release_Notes.html).
 
 ### Platforms
 

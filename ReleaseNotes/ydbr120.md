@@ -1,7 +1,7 @@
 <!---
 .. ###############################################################
 .. #                                                             #
-.. # Copyright (c) 2018-2022 YottaDB LLC and/or its subsidiaries.#
+.. # Copyright (c) 2018-2026 YottaDB LLC and/or its subsidiaries.#
 .. # All rights reserved.                                        #
 .. #                                                             #
 .. # Portions Copyright (c) Fidelity National                    #
@@ -56,7 +56,7 @@ For free (to you) support from members of communities who run widely available a
 
 YottaDB r1.20 is the most significant release to date from the YottaDB team. With the ability to call the data management engine directly from C, and eliminating the need for any application code to be written in M (by separating the M language from the database without compromising either in any way), YottaDB r1.20 represents a historic milestone for the YottaDB/GT.M code base.
 
-YottaDB r1.20 is built on (and except where explicitly noted, upward compatible with) both [YottaDB r1.10](https://github.com/YottaDB/YottaDB/releases/tag/r1.10) and [GT.M V6.3-003A](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html). Highlights of enhancements and fixes made by the YottaDB team include:
+YottaDB r1.20 is built on (and except where explicitly noted, upward compatible with) both [YottaDB r1.10](https://github.com/YottaDB/YottaDB/releases/tag/r1.10) and [GT.M V6.3-003A](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html). Highlights of enhancements and fixes made by the YottaDB team include:
 
 * A [C API](https://github.com/YottaDB/YottaDB/issues/59) to call the data management engine directly. As C is the *lingua franca* of computer languages, this makes the engine accessible from other languages that can call C APIs. In the future, we anticipate creating standard wrappers to the engine from other languages, and we invite members of the community to do so as well.
 
@@ -72,9 +72,9 @@ YottaDB r1.20 is built on (and except where explicitly noted, upward compatible 
 
 Highlights from the upstream  V6.3-003A code base, thanks to the GT.M team include:
 
-* [Performance improvements when there are a large number of concurrent locks](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8680).
+* [Performance improvements when there are a large number of concurrent locks](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8680).
 
-* Introduced as field test grade functionality in a production release, the [ability for a process to associated itself with different instances at run-time](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8182).
+* Introduced as field test grade functionality in a production release, the [ability for a process to associated itself with different instances at run-time](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8182).
 
 As is the case in every release, YottaDB r1.20 brings other enhancements, e.g., [callin when an application is already inside a transaction processing fence](https://github.com/YottaDB/YottaDB/issues/188), and [sending syslog messages to stderr when there is no syslog](https://github.com/YottaDB/YottaDB/issues/189), as well as fixes to issues as detailed below.
 
@@ -186,7 +186,7 @@ A more sophisticated upgrade technique is:
 
 * <a name="x136"></a>Initiating replication connections between Source and Receiver Servers is more efficient. Previously, in rare cases, the Source Server unnecessarily disconnected the connection and reconnected. [YDB#136](https://github.com/YottaDB/YottaDB/issues/136)
 
-* <a name="x150"></a>Multiple issues with READ_ONLY features from [GTM-8735](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8735) in the upstream code base that generated errors while accessing the help database were addressed and corrected. More details: [YDB#150](https://github.com/YottaDB/YottaDB/issues/150)
+* <a name="x150"></a>Multiple issues with READ_ONLY features from [GTM-8735](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8735) in the upstream code base that generated errors while accessing the help database were addressed and corrected. More details: [YDB#150](https://github.com/YottaDB/YottaDB/issues/150)
 
 * <a name="x189"></a>In environments without a syslog facility (such as default Docker containers), messages intended for the syslog go to stderr of the YottaDB process. Previously, they appeared on the user's interactive session. YottaDB uses the existence of /dev/log to decide whether a syslog faclity exists. As syslog messages record important information about the operation of the YottaDB engine, we strongly recommend a syslog facility in all cases except single-user development environments. [YDB#189](https://github.com/YottaDB/YottaDB/issues/189)
 
@@ -206,7 +206,7 @@ A more sophisticated upgrade technique is:
 
 * <a name="x90"></a>YottaDB correctly runs M programs which had PATNOTFOUND errors at compile time. Previously, in r1.10 it was possible for mumps processes to terminate abnormally with a SIG-11 as a consequence of a defect in the GT.M V6.3-002 code base.[YDB#90](https://github.com/YottaDB/YottaDB/issues/90)
 
-* <a name="x100"></a>Timeouts in JOB, LOCK, OPEN, READ, WRITE /WAIT, WRITE /LISTEN, WRITE /ACCEPT, and WRITE /TLS commands with more than three digits after the decimal point time out shortly after the requested time has elapsed. Previously, in r1.10, timeouts with more than three digits after the decimal point would be treated as 2Gi msec (≃24.8 days), owing to a defective enhancement to allow fractional timeouts introduced in the GT.M V6.3-002 code base [GTM-5250](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-002_Release_Notes.html#GTM-5250) [YDB#100](https://github.com/YottaDB/YottaDB/issues/100)
+* <a name="x100"></a>Timeouts in JOB, LOCK, OPEN, READ, WRITE /WAIT, WRITE /LISTEN, WRITE /ACCEPT, and WRITE /TLS commands with more than three digits after the decimal point time out shortly after the requested time has elapsed. Previously, in r1.10, timeouts with more than three digits after the decimal point would be treated as 2Gi msec (≃24.8 days), owing to a defective enhancement to allow fractional timeouts introduced in the GT.M V6.3-002 code base [GTM-5250](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-002_Release_Notes.html#GTM-5250) [YDB#100](https://github.com/YottaDB/YottaDB/issues/100)
 
 * <a name="x120"></a>$ZEOF is set correctly for files in the /proc file system. Previously, $ZEOF used to incorrectly return 1 after reading one line of such files even though the file had many more lines. [YDB#120](https://github.com/YottaDB/YottaDB/issues/120)
 
@@ -243,64 +243,64 @@ A more sophisticated upgrade technique is:
 
 | ID                                                                                                    | Category                             | Summary                                                                       |
 | ----------------------------------------------------------------------------------------------------  | ------------------------------------ | ----------------------------------------------------------------------------- |
-| [GTM-8880](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8880)  | Language                             | Fix issue with (non-default) Standard Boolean evaluation with side-effects    |
+| [GTM-8880](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8880)  | Language                             | Fix issue with (non-default) Standard Boolean evaluation with side-effects    |
 |                                                                                                       |                                      | and certain patterns                                                          |
-| [GTM-8887](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8887)  | Other                                | Fix rare timer issue                                                          |
-| [GTM-8889](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8889)  | Other                                | Prevent UNDEF error after \<CTRL-C\> within ZHELP navigation                  |
+| [GTM-8887](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8887)  | Other                                | Fix rare timer issue                                                          |
+| [GTM-8889](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8889)  | Other                                | Prevent UNDEF error after \<CTRL-C\> within ZHELP navigation                  |
 
 
 ### GT.M V6.3-003
 
 | ID                                                                                                    | Category                            | Summary                                                                       |
 | ---------------------------------------------------------------------------------------------------   | ----------------------------------  | ----------------------------------------------------------------------------- |
-| [GTM-4212](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-4212)  | Admin                               | MUPIP better deals with over length file names                                |
-| [GTM-6115](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-6115)  | Language        | Please see [GTM-8792](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8792)|
-| [GTM-7986](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-7986)  | Language                            | Warning on implicit wrapping of source lines exceeding maximum supported length |
-| [GTM-8182](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8182)  | DB                                  | Allow updating globals belonging to different instances                       |
-| [GTM-8186](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8186)  | Language                            | Accept offset alone for an entryref in DO, GOTO and ZGOTO                     |
-| [GTM-8587](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8587)  | Language                            | Maintain $DEVICE and $KEY for all supported devices                           |
-| [GTM-8617](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8617)  | Admin                               | MUPIP SET supports N[ULL\_SUBSCRIPTS] and STD[NULLCOLL] qualifiers.           |
-| [GTM-8680](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8680)  | DB                                  | LOCK Improvements                                                             |
-| [GTM-8732](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8732)  | Admin                               | Better validation for MUPIP REPLICATE -LOG\_INTERVAL and -HELPER, and MUPIP SET -DEFER\_TIME|
-| [GTM-8735](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8735)  | Admin                               | READ\_ONLY characteristic to prevent state changes to MM databases            |
-| [GTM-8754](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8754)  | Other                               | Prevent odd ASYNCIO deadlock                                                  |
-| [GTM-8767](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8767)  | Admin                               | MUPIP SET -HARD\_SPIN\_COUNT and -SPIN\_SLEEP\_MASK support                   |
-| [GTM-8769](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8769)  | Language                            | Syntax check $ETRAP, $ZSTEP, $ZTRAP, and EXCEPTION when specified             |
-| [GTM-8779](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8779)  | Admin                               | Freeze Notification                                                           |
-| [GTM-8780](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8780)  | Language                            | Fix $SELECT() handling of certain syntax errors                               |
-| [GTM-8781](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8781)  | Other                               | Prevent memory leak in ZSYSTEM                                                |
-| [GTM-8786](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8786)  | Language                            | $NAME() of a naked reference returns any current extended reference           |
-| [GTM-8787](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8787)  | Admin                               | MUPIP JOURNAL -EXTRACT='-stdout' doesn't explode at termination if stdout is gone |
-| [GTM-8788](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8788)  | Language                            | The compiler excludes BLKTODEEP lines from the object files                   |
-| [GTM-8789](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8789)  | Language                            | Prevent NEW $ZGBLDIR from setting up an Update Process failure                |
-| [GTM-8790](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8790)  | DB                                  | Retain any extended first reference in $REFERENCE when sharing statistics     |
-| [GTM-8792](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8792)  | Language                            | Prevent keys that exceed the supported maximum string length                  |
-| [GTM-8794](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8794)  | Admin                               | MUPIP RUNDOWN -OVERRIDE works on a non-MUPIP backup made during an Instance Freeze |
-| [GTM-8795](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8795)  | DB                                  | Journal Updates promptly during MUPIP FREEZE -ONLINE                          |
-| [GTM-9796](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8796)  | DB                                  | Improved error handling during TP and mini transaction commits                |
-| [GTM-8797](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8797)  | Admin                               | Installation script fixes                                                     |
-| [GTM-8798](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8798)  | Admin                               | MUPIP ENDIANCVT converts Mutex Queue Slots                                    |
-| [GTM-8799](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8799)  | Other                               | Improve performance for a pattern of local variable creation                  |
-| [GTM-8801](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8801)  | Other                               | cmake build produces appropriate support for the ^%YGBLSTATS utility.         |
-| [GTM-8804](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8804)  | Language                            | ZSHOW "T" option to return summary for ZSHOW "GL"                             |
-| [GTM-8805](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8805)  | DB                                  | Fix to havesting of LOCKs abandoned by an abnormally terminated process       |
-| [GTM-8832](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8832)  | Language                            | Appropriately report NUMOFLOW for string literal with a huge value when used as a number |
-| [GTM-8839](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8839)  | Language                            | $DEVICE shows the full error message                                          |
-| [GTM-8840](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8840)  | Admin                               | Normalized gtmsecshr message severities                                       |
-| [GTM-8842](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8842)  | Admin                               | ZBREAK and ZSTEP restricted in triggers when TRIGGER\_MOD is restricted       |
-| [GTM-8844](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8844)  | Admin                               | Restriction available for HALT and ZHALT; ZGOTO 0 can return a non-zero status to the shell|
-| [GTM-8846](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8846)  | Admin                               | GT.M accepts multi-slash journal file names                                   |
-| [GTM-8847](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8847)  | Language                            | Provide a way to detect and limit process private heap storage         |
-| [GTM-8849](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8849)  | Other                               | Help databases built with make files have QDBRUNDOWN and NOGVSTATS characteristics |
-| [GTM-8850](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8850)  | DB                                  | Allow process exit when MUPIP FREEZE -ONLINE is in place                      |
-| [GTM-8854](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8854)  | Language                            | Compiler handles a syntax error after a literal postconditional that's FALSE  |
-| [GTM-8855](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8855)  | Other                               | Prevent memory leak from an error locating a global directory                 |
-| [GTM-8856](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8856)  | Language                            | Defer failing evaluations of literal pattern matches to run time              |
-| [GTM-8857](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8857)  | Language                            | Improve error detection for certain pattern match cases                       |
-| [GTM-8858](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8858)  | DB                                  | Improve available information in cases of apparent database integrity issues  |
-| [GTM-8859](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8859)  | Admin                               | MUPIP ROLLBACK handles idle regions better                                    |
-| [GTM-8866](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8866)  | Language                            | Prevent timeouts with more than three decimal digits from being too long      |
-| [GTM-8873](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-003_Release_Notes.html#GTM-8873)  | DB                                  | Prevent occasional $ORDER(,-1) problem                                        |
+| [GTM-4212](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-4212)  | Admin                               | MUPIP better deals with over length file names                                |
+| [GTM-6115](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-6115)  | Language        | Please see [GTM-8792](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8792)|
+| [GTM-7986](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-7986)  | Language                            | Warning on implicit wrapping of source lines exceeding maximum supported length |
+| [GTM-8182](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8182)  | DB                                  | Allow updating globals belonging to different instances                       |
+| [GTM-8186](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8186)  | Language                            | Accept offset alone for an entryref in DO, GOTO and ZGOTO                     |
+| [GTM-8587](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8587)  | Language                            | Maintain $DEVICE and $KEY for all supported devices                           |
+| [GTM-8617](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8617)  | Admin                               | MUPIP SET supports N[ULL\_SUBSCRIPTS] and STD[NULLCOLL] qualifiers.           |
+| [GTM-8680](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8680)  | DB                                  | LOCK Improvements                                                             |
+| [GTM-8732](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8732)  | Admin                               | Better validation for MUPIP REPLICATE -LOG\_INTERVAL and -HELPER, and MUPIP SET -DEFER\_TIME|
+| [GTM-8735](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8735)  | Admin                               | READ\_ONLY characteristic to prevent state changes to MM databases            |
+| [GTM-8754](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8754)  | Other                               | Prevent odd ASYNCIO deadlock                                                  |
+| [GTM-8767](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8767)  | Admin                               | MUPIP SET -HARD\_SPIN\_COUNT and -SPIN\_SLEEP\_MASK support                   |
+| [GTM-8769](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8769)  | Language                            | Syntax check $ETRAP, $ZSTEP, $ZTRAP, and EXCEPTION when specified             |
+| [GTM-8779](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8779)  | Admin                               | Freeze Notification                                                           |
+| [GTM-8780](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8780)  | Language                            | Fix $SELECT() handling of certain syntax errors                               |
+| [GTM-8781](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8781)  | Other                               | Prevent memory leak in ZSYSTEM                                                |
+| [GTM-8786](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8786)  | Language                            | $NAME() of a naked reference returns any current extended reference           |
+| [GTM-8787](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8787)  | Admin                               | MUPIP JOURNAL -EXTRACT='-stdout' doesn't explode at termination if stdout is gone |
+| [GTM-8788](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8788)  | Language                            | The compiler excludes BLKTODEEP lines from the object files                   |
+| [GTM-8789](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8789)  | Language                            | Prevent NEW $ZGBLDIR from setting up an Update Process failure                |
+| [GTM-8790](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8790)  | DB                                  | Retain any extended first reference in $REFERENCE when sharing statistics     |
+| [GTM-8792](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8792)  | Language                            | Prevent keys that exceed the supported maximum string length                  |
+| [GTM-8794](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8794)  | Admin                               | MUPIP RUNDOWN -OVERRIDE works on a non-MUPIP backup made during an Instance Freeze |
+| [GTM-8795](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8795)  | DB                                  | Journal Updates promptly during MUPIP FREEZE -ONLINE                          |
+| [GTM-9796](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8796)  | DB                                  | Improved error handling during TP and mini transaction commits                |
+| [GTM-8797](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8797)  | Admin                               | Installation script fixes                                                     |
+| [GTM-8798](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8798)  | Admin                               | MUPIP ENDIANCVT converts Mutex Queue Slots                                    |
+| [GTM-8799](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8799)  | Other                               | Improve performance for a pattern of local variable creation                  |
+| [GTM-8801](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8801)  | Other                               | cmake build produces appropriate support for the ^%YGBLSTATS utility.         |
+| [GTM-8804](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8804)  | Language                            | ZSHOW "T" option to return summary for ZSHOW "GL"                             |
+| [GTM-8805](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8805)  | DB                                  | Fix to havesting of LOCKs abandoned by an abnormally terminated process       |
+| [GTM-8832](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8832)  | Language                            | Appropriately report NUMOFLOW for string literal with a huge value when used as a number |
+| [GTM-8839](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8839)  | Language                            | $DEVICE shows the full error message                                          |
+| [GTM-8840](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8840)  | Admin                               | Normalized gtmsecshr message severities                                       |
+| [GTM-8842](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8842)  | Admin                               | ZBREAK and ZSTEP restricted in triggers when TRIGGER\_MOD is restricted       |
+| [GTM-8844](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8844)  | Admin                               | Restriction available for HALT and ZHALT; ZGOTO 0 can return a non-zero status to the shell|
+| [GTM-8846](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8846)  | Admin                               | GT.M accepts multi-slash journal file names                                   |
+| [GTM-8847](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8847)  | Language                            | Provide a way to detect and limit process private heap storage         |
+| [GTM-8849](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8849)  | Other                               | Help databases built with make files have QDBRUNDOWN and NOGVSTATS characteristics |
+| [GTM-8850](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8850)  | DB                                  | Allow process exit when MUPIP FREEZE -ONLINE is in place                      |
+| [GTM-8854](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8854)  | Language                            | Compiler handles a syntax error after a literal postconditional that's FALSE  |
+| [GTM-8855](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8855)  | Other                               | Prevent memory leak from an error locating a global directory                 |
+| [GTM-8856](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8856)  | Language                            | Defer failing evaluations of literal pattern matches to run time              |
+| [GTM-8857](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8857)  | Language                            | Improve error detection for certain pattern match cases                       |
+| [GTM-8858](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8858)  | DB                                  | Improve available information in cases of apparent database integrity issues  |
+| [GTM-8859](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-004_Release_Notes.html#GTM-8859)  | Admin                               | MUPIP ROLLBACK handles idle regions better                                    |
+| [GTM-8866](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8866)  | Language                            | Prevent timeouts with more than three decimal digits from being too long      |
+| [GTM-8873](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-003_Release_Notes.html#GTM-8873)  | DB                                  | Prevent occasional $ORDER(,-1) problem                                        |
 
 ## More Information
 

@@ -78,7 +78,7 @@ A platform is a combination of a CPU architecture and an operating system. A pla
 | CPU Architecture      | Supported OS Version(s)              | Notes                                        |
 |-----------------------|--------------------------------------|----------------------------------------------|
 | 64-bit x86            | * Ubuntu 24.04 LTS<br>* Red Hat Enterprise Linux 9.x & 10.x<br>* SUSE Linux Enterprise 15.x<br>* Debian GNU/Linux 13 (Trixie) | There are separate binary distributions for each OS version, owing to differences in the library versions of the distributions. |
-| AARCH64 (64-bit ARM   | * Ubuntu 24.04 LTS<br>* Debian GNU Linux 13 (Trixie) | See below. |
+| AARCH64 (64-bit ARM)  | * Ubuntu 24.04 LTS<br>* Debian GNU/Linux 13 (Trixie) | See below. |
 
 > [!note]
 > The [use of rust-coreutils by Ubuntu](https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773) prevents YottaDB from operating correctly on Ubuntu 26.04 LTS. Any platform that would otherwise be Supportable, as Ubuntu 26.04 LTS would be, but which uses [rust-coreutils](https://deepwiki.com/uutils/coreutils) is considered Unsupported unless the rust-coreutils are replaced with [GNU Coreutils](https://www.gnu.org/software/coreutils/), e.g., [gnu-coreutils for Ubuntu 26.04 LTS](https://packages.ubuntu.com/resolute/gnu-coreutils).
@@ -88,7 +88,7 @@ Recent releases of major 64-bit GNU/Linux distributions with contemporary kernel
 - Supported filesystems are ext4 and xfs. f2fs is Supportable. btrfs, zfs, and NFS are Unsupported, and known to have issues.
 - [ydbinstall.sh](https://gitlab.com/YottaDB/DB/YDB/-/blob/master/sr_unix/ydbinstall.sh) recognizes [Rocky Linux](https://rockylinux.org/) as equivalent to RHEL, and [OpenSUSE Leap](https://www.opensuse.org/#Leap) as equivalent to SUSE Linux Enterprise, installing the releases for the corresponding Supported distributions. Note that Rocky Linux and OpenSUSE Leap are Supportable, not Supported.
 - On [Arch Linux](https://www.archlinux.org/) and other leading edge distributions such as [OpenSUSE Tumbleweed](https://www.opensuse.org/#Tumbleweed), as well as new versions of Linux distributions, YottaDB will need to be recompiled from source code owing to library and tool chain versions newer than those used in building Supported distributions. The `--from-source` option of [ydbinstall.sh](https://gitlab.com/YottaDB/DB/YDB/-/blob/master/sr_unix/ydbinstall.sh) simplifies the process.
-- Owing to variations in the implementations of [AARCH66](https://en.wikipedia.org/wiki/AArch64) microarchitectures, we recommend that you ensure the software runs correctly before committing to any specific hardware. Please [contact us](mailto:info@yottadb.com?subject=AARCH64%20CPU%20and%20OS%20support) if you want a specific combination of OS and CPU microarchitecture to be Supported.
+- Owing to variations in the implementations of [AARCH64](https://en.wikipedia.org/wiki/AArch64) microarchitectures, we recommend that you ensure the software runs correctly before committing to any specific hardware. Please [contact us](mailto:info@yottadb.com?subject=AARCH64%20CPU%20and%20OS%20support) if you want a specific combination of OS and CPU microarchitecture to be Supported.
 - The 64-bit ARM Ubuntu 24.04 LTS distributions are built on [Ubuntu Asahi](https://ubuntuasahi.org/) on Apple Mac Mini M2 hardware. See our blog post [The Strong ARM of Apple](https://yottadb.com/the-strong-arm-of-apple/) for more information.
 
 ### Installation
@@ -108,12 +108,12 @@ Assuming `$ydb_dist` points to the directory where YottaDB is installed:
 
 ## Upgrading to YottaDB r2.06
 
-YottaDB r2.06 is upward compatible from YottaDB [r2.04](https://gitlab.com/YottaDB/DB/YDB/-/releases/r2.024). The minimal upgrade steps are:
+YottaDB r2.06 is upward compatible from YottaDB [r2.04](https://gitlab.com/YottaDB/DB/YDB/-/releases/r2.04). The minimal upgrade steps are:
 
 * Install YottaDB r2.06 using the [ydbinstall.sh](https://download.yottadb.com/ydbinstall.sh) script; or download the YottaDB distribution for your platform, and use the included `ydbinstall` script to install YottaDB. The scripts can install the YottaDB plugins that you use, along with installing YottaDB, or you can install or upgrade them later. The `--help` option of the script lists its options.
 * Install plugins you need in addition to those installed in the previous step, e.g., non-YottaDB plugins or customized plugins.
 * Cleanly shut down the application, as well as replication servers if replication is in use. Ensure that the database files are shut down using [MUPIP RUNDOWN](https://docs.yottadb.com/AdminOpsGuide/dbmgmt.html#rundown) and routine shared memory with [MUPIP RUNDOWN RELINKCTL](https://docs.yottadb.com/AdminOpsGuide/dbmgmt.html#relinkctl) from the prior release.
-* Recompile object code, and recreate shared libraries if your application uses shared libraries. If you are not using shared libraries, YottaDB will atomatically recompile routines and replace object code files compiled with prior releases.
+* Recompile object code, and recreate shared libraries if your application uses shared libraries. If you are not using shared libraries, YottaDB will automatically recompile routines and replace object code files compiled with prior releases.
 * Switch journal files with the new YottaDB release.
 * Start using the new YottaDB release. If the instance is replicated, remember to start a Source Server process first.
 
@@ -203,11 +203,11 @@ YottaDB r2.06 includes the following enhancements and fixes beyond YottaDB [r2.0
 
   We thank [Konstantin](https://gitlab.com/littlecat) for bringing this bug to our attention. [#1223](https://gitlab.com/YottaDB/DB/YDB/-/work_items/1223)
 
-* <a name="x1224"></a>[Locking](https://docs.yottadb.com/ProgrammersGuide/commands.html#lock) a resource with a zero timeout (e.g. `LOCK +^GBL:0` in M; or equivalent using [ydb_lock_s() / ydb_lock_st()](https://docs.yottadb.com/MultiLangProgGuide/cprogram.html#ydb-incr-s-ydb-incr-st) in C and equivalent language wrapper functions) acquires the lock if no process holds the lock, and another process is waiting for the lock. If the lock acquisition does not succeed, it means that another process is holding the lock. Previously, it was possible for the acquisition to not succeed (i.e, resource `^GBL` not locked by the process, with [$TEST](https://docs.yottadb.com/ProgrammersGuide/isv.html#test) set to 0 in M or a return of [YBD_LOCK_TIMEOUT](https://docs.yottadb.com/MultiLangProgGuide/cprogram.html#ydb-lock-timeout) in C), if the process attempted to acquire the lock in the brief period after a process holding the lock released it, and a waiting process had not yet acquired it. Note that the previous behavior was not wrong, because the process waiting for the lock would acquire it - if a lock is released with multiple processes wanting it, there is nothing that specifies which of those processes wanting the lock should acquire it. We opted to make this change because the process with a zero timeout makes just one attempt to acquire the lock, and since it was available, it should get the lock even if another process is waiting for it. [#1224](https://gitlab.com/YottaDB/DB/YDB/-/work_items/1224)
+* <a name="x1224"></a>[Locking](https://docs.yottadb.com/ProgrammersGuide/commands.html#lock) a resource with a zero timeout (e.g. `LOCK +^GBL:0` in M; or equivalent using [ydb_lock_s() / ydb_lock_st()](https://docs.yottadb.com/MultiLangProgGuide/cprogram.html#ydb-lock-s-ydb-lock-st) in C and equivalent language wrapper functions) acquires the lock if no process holds the lock, and another process is waiting for the lock. If the lock acquisition does not succeed, it means that another process is holding the lock. Previously, it was possible for the acquisition to not succeed (i.e, resource `^GBL` not locked by the process, with [$TEST](https://docs.yottadb.com/ProgrammersGuide/isv.html#test) set to 0 in M or a return of [YDB_LOCK_TIMEOUT](https://docs.yottadb.com/MultiLangProgGuide/cprogram.html#ydb-lock-timeout) in C), if the process attempted to acquire the lock in the brief period after a process holding the lock released it, and a waiting process had not yet acquired it. Note that the previous behavior was not wrong, because the process waiting for the lock would acquire it - if a lock is released with multiple processes wanting it, there is nothing that specifies which of those processes wanting the lock should acquire it. We opted to make this change because the process with a zero timeout makes just one attempt to acquire the lock, and since it was available, it should get the lock even if another process is waiting for it. [#1224](https://gitlab.com/YottaDB/DB/YDB/-/work_items/1224)
 
 ## Additional Information
 
-(There is no Additional Informaton for r2.06.)
+(There is no Additional Information for r2.06.)
 
 ## Messages
 

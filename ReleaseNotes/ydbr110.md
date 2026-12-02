@@ -1,7 +1,7 @@
 <!---
 .. ###############################################################
 .. #                                                             #
-.. # Copyright (c) 2017-2022 YottaDB LLC and/or its subsidiaries.#
+.. # Copyright (c) 2017-2026 YottaDB LLC and/or its subsidiaries.#
 .. # All rights reserved.                                        #
 .. #                                                             #
 .. # Portions Copyright (c) Fidelity National                    #
@@ -58,7 +58,7 @@ For free (to you) support from members of communities who run widely available a
 
 YottaDB r1.10 is a major release that adds support for Linux on ARM CPUs. Enhancements in this release include reverse $query() - $query(,-1) - as well as optimizations for certain $order() use cases. The `ydbinstall.sh` script automatically downloads and installs the current YottaDB release. As always, there as other enhancements and fixes, as noted below.
 
-YottaDB r1.10 is built on (and except as noted, upward compatible with) both [YottaDB r1.00](https://github.com/YottaDB/YottaDB/releases/tag/r1.00) and [GT.M V6.3-002](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-002_Release_Notes.html#overview).
+YottaDB r1.10 is built on (and except as noted, upward compatible with) both [YottaDB r1.00](https://github.com/YottaDB/YottaDB/releases/tag/r1.00) and [GT.M V6.3-002](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-002_Release_Notes.html#overview).
 
 We would like to acknowledge and thank Steve Johnson (@sljohnson1) and Sam Habiel (@shabiel) for making the ARM port possible.
 
@@ -83,7 +83,7 @@ The simplest way to install the current release of YottaDB for your platform is 
 - `./ydbinstall.sh --help` prints a list of command line options.
 - `sudo ./ydbinstall.sh --verbose` outputs information as it executes, for troubleshooting purposes (for example if Internet access is stalled by a proxy server, the script will print the `wget` command it is trying to execute and hang).
 
-You can also download the YottaDB binary distribution tarball for your platform from the [release notes for the latest release](https://github.com/YottaDB/YottaDB/releases/latest), unpack it, change to the directory with the unpacked files, and (a) run the `ydbinstall` therein or (b) install the historical way per the instructions for installing GT.M in the Installation Procedure section of Chapter 2 (Installing GT.M) in the [GT.M Administration and Operations Guide](http://tinco.pair.com/bhaskar/gtm/doc/books/ao/UNIX_manual/index.html).
+You can also download the YottaDB binary distribution tarball for your platform from the [release notes for the latest release](https://github.com/YottaDB/YottaDB/releases/latest), unpack it, change to the directory with the unpacked files, and (a) run the `ydbinstall` therein or (b) install the historical way per the instructions for installing GT.M in the Installation Procedure section of Chapter 2 (Installing GT.M) in the [GT.M Administration and Operations Guide](https://fis-gtm.sourceforge.io/manuals/ao/index.html).
 
 We **strongly recommend** that you install YottaDB r1.10 in a newly created directory, different from those of YottaDB r1.00 and any GT.M versions you may have installed on the system.
 
@@ -139,7 +139,7 @@ Id | Category | Summary
 [YDB#61](https://gitlab.com/YottaDB/DB/YDB/-/issues/61) | Other | Port to Linux on ARM
 [YDB#66](https://gitlab.com/YottaDB/DB/YDB/-/issues/66) | Other | Make it easier to install YottaDB from a source or binary tarball
 
-In addition to the changes described above, YottaDB r1.10 includes [changes released in GT.M V6.3-002](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-002_Release_Notes.html#GTMtaV63-002ble) with [one exception](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-002_Release_Notes.html#GTM-8726).
+In addition to the changes described above, YottaDB r1.10 includes [changes released in GT.M V6.3-002](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-002_Release_Notes.html#GTMtaV63-002ble) with [one exception](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-002_Release_Notes.html#GTM-8726).
 
 # More Information
 
@@ -167,7 +167,7 @@ Action: Modify the application code to provide a correct value.
 
 ## From GT.M
 
-In addition to the error messages added by YottaDB, [error messages from GT.M V6.3-002](http://tinco.pair.com/bhaskar/gtm/doc/articles/GTM_V6.3-002_Release_Notes.html#idp145262752) are also present in YottaDB r1.10.
+In addition to the error messages added by YottaDB, [error messages from GT.M V6.3-002](https://fis-gtm.sourceforge.io/releasenotes/GTM_V6.3-002_Release_Notes.html#idm45080081908176) are also present in YottaDB r1.10.
 
 # Legal Stuff
 

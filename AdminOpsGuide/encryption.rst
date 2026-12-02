@@ -499,7 +499,7 @@ Helen sends :code:`phil_cust_dat.txt` file to Phil. Phil associates an encryptio
 
 In order to create the libconfig format encryption configuration file there are two approaches:
 
-   #. Convert existing/older master key files to libconfig format configuration files by using `CONVDBKEYS.m <http://tinco.pair.com/bhaskar/gtm/doc/articles/downloadables/CONVDBKEYS.m>`_ program. Follow the instructions provided at the top of the file.
+   #. Convert existing/older master key files to libconfig format configuration files by using `CONVDBKEYS.m <https://fis-gtm.sourceforge.io/releasenotes/downloadables/CONVDBKEYS.m>`_ program. Follow the instructions provided at the top of the file.
 
    #. Create a new file using the format given below:
 
