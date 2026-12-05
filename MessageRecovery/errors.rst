@@ -6515,9 +6515,9 @@ JANSSONENCODEERROR
 
 JANSSONENCODEERROR, JSON encoding error: xxxx - in yyyy call
 
-Run Time Error: An error occurred while trying to encode data from an M local or global array as JSON, during a call to function yyyy. Since the Jansson library uses the UTF-8 encoding, this error most likely indicates that a byte sequence that is invalid UTF-8 was encountered while processing a subscript or value in an M local or global array.
+Run Time Error: An error occurred while trying to encode data from an M local or global array as JSON, during a call to function yyyy. Since the Jansson library uses the UTF-8 encoding, this error most likely indicates that a byte sequence that is invalid UTF-8 was encountered while processing a subscript or value in an M local or global array. The error also occurs for a node that has both a value and a "" subscript under it, which would both be encoded as the JSON key "", and xxxx then names the node.
 
-Action: Refer to the associated details in xxxx for more information.
+Action: Refer to the associated details in xxxx for more information. For a node that has both a value and a "" subscript under it, move one of them to another subscript before encoding.
 
 ------------------
 JANSSONINVALIDJSON

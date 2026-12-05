@@ -629,21 +629,20 @@ Note that :code:`value` must be initialized with an :code:`address` member that 
 
 .. note::
 
-   JSON cannot represent a node that has both a value and descendants (:ref:`ydb_data_s() / ydb_data_st() <ydb-data-s-st-fn>` is 11). :code:`ydb_encode_s()`/:code:`ydb_encode_st()` therefore store the value of such a node under a JSON key that is the empty string (:code:`""`), and :code:`ydb_decode_s()`/:code:`ydb_decode_st()` store the value of every :code:`""` key at the node that contains that key. As a result, YottaDB local or global variables with :code:`""` subscripts do not survive encoding followed by decoding: each :code:`""` subscript level is removed, and the nodes below it move up one level, where they can overwrite nodes that already exist there. See `Example of ZYDECODE with empty string subscripts <../ProgrammersGuide/commands.html#example-of-zydecode-with-empty-string-subscripts>`_ in the M Programmer's Guide.
+   JSON cannot represent a node that has both a value and descendants (:ref:`ydb_data_s() / ydb_data_st() <ydb-data-s-st-fn>` is 11). :code:`ydb_encode_s()`/:code:`ydb_encode_st()` therefore store the value of such a node under a JSON key that is the empty string (:code:`""`), and they also encode a :code:`""` subscript as the key :code:`""`. :code:`ydb_decode_s()`/:code:`ydb_decode_st()` store the value of a :code:`""` key at the node that contains that key when the value is a string, a number, :code:`true`, :code:`false`, or :code:`null`, and they store an object or array under the key :code:`""`, empty or not, under a :code:`""` subscript or return :code:`YDB_ERR_LVNULLSUBS` or :code:`YDB_ERR_NULSUBSC` where null subscripts are not allowed. As a result, YottaDB local or global variables with :code:`""` subscripts survive encoding followed by decoding, except that a value whose last subscript is :code:`""` comes back at the node above it. :code:`ydb_encode_s()`/:code:`ydb_encode_st()` return :code:`YDB_ERR_JANSSONENCODEERROR` for a node that has both a value, other than :code:`$CHAR(0)_"{}"` or :code:`$CHAR(0)_"[]"`, and a :code:`""` subscript under it, as they would encode both as the key :code:`""`. See `Example of ZYDECODE with empty string subscripts <../ProgrammersGuide/commands.html#example-of-zydecode-with-empty-string-subscripts>`_ in the M Programmer's Guide.
 
-   In the third case of that example, :code:`b("test","")=2` and :code:`b("test","","subtree")=1` decode to :code:`d("test")=2` and :code:`d("test","subtree")=1`: the :code:`""` subscript is lost. If :code:`b("test","subtree")` had also existed, only one of the two :code:`"subtree"` values would remain in :code:`d`.
+   JSON data with a :code:`""` key survives decoding followed by encoding, with one exception. An object inside another object or array whose only key is :code:`""` comes back as that key's value when the value is a scalar, as nothing else shows that the object was there.
+
+   :code:`ydb_decode_s()`/:code:`ydb_decode_st()` store JSON numbers, :code:`true`, :code:`false`, :code:`null`, empty objects and arrays, and JSON strings that are canonical M numbers in the same way as `ZYDECODE <../ProgrammersGuide/commands.html#zydecode>`_, and as with ZYDECODE, decoding followed by encoding can change the order of the keys of a JSON object.
 
 Return values are:
 
 - :code:`YDB_OK` for a normal return;
-- :code:`YDB_ERR_PARAMINVALID` when :code:`value` is NULL; or :code:`value->address` is NULL; or :code:`value->length` is zero; or when :code:`len_alloc < len_used` for at least 1 subscript in :code:`subsarray`; or the :code:`len_used` is non-zero and :code:`buf_addr` is NULL for at least one subscript in :code:`subsarray`; or :code:`buf_addr` is too small for at least one key in JSON input; or byte length of the decoded string at a particular node is greater than:
-
-  - 1 MiB in case the target is an ``lvn``; or
-  - the maximum record size of the region that the node maps to in case the target is a :code:`gvn`;
-
-- :code:`ERR_MINNRSUBSCRIPTS` or :code:`ERR_MAXNRSUBSCRIPTS` if subscript counts are less than zero or greater than :code:`YDB_MAX_SUBS`;
-- :code:`ERR_JANSSONDLERROR` if a function from the Jansson library fails to dynamically load;
-- :code:`ERR_JANSSONINVALIDJSON` if there is a syntax error in the :code:`value` string;
+- :code:`YDB_ERR_PARAMINVALID` when :code:`value` is NULL; or :code:`value->address` is NULL; or :code:`value->length` is zero; or when :code:`len_alloc < len_used` for at least 1 subscript in :code:`subsarray`; or the :code:`len_used` is non-zero and :code:`buf_addr` is NULL for at least one subscript in :code:`subsarray`; or :code:`buf_addr` is too small for at least one key or array index in JSON input; or byte length of the decoded string at a particular node is greater than 1 MiB;
+- :code:`YDB_ERR_REC2BIG` if the byte length of the decoded string at a node of a :code:`gvn` is greater than the maximum record size of the region that the node maps to;
+- :code:`YDB_ERR_MINNRSUBSCRIPTS` or :code:`YDB_ERR_MAXNRSUBSCRIPTS` if subscript counts are less than zero or greater than :code:`YDB_MAX_SUBS`;
+- :code:`YDB_ERR_JANSSONDLERROR` if a function from the Jansson library fails to dynamically load;
+- :code:`YDB_ERR_JANSSONINVALIDJSON` if there is a syntax error in the :code:`value` string or it has a JSON integer that does not fit in a 64-bit integer;
 - another applicable :ref:`error return code <err-ret-codes>`.
 
 Please see the :ref:`Simple API introduction <c-simple-api>` for details about parameter allocation.
@@ -820,15 +819,17 @@ The :code:`ydb_encode_s()` and :code:`ydb_encode_st()` functions serialize a Yot
 
 Note that :code:`ret_value` is an output-only parameter. Also note that you must :code:`free()` the memory at the :code:`address` member of :code:`ret_value` after use to avoid memory leaks.
 
+:code:`ydb_encode_s()`/:code:`ydb_encode_st()` encode M numbers and values with a leading :code:`$CHAR(0)` in the same way as `ZYENCODE <../ProgrammersGuide/commands.html#zyencode>`_.
+
 Return values are:
 
 - :code:`YDB_OK` for a normal return;
 - :code:`YDB_ERR_GVUNDEF` or :code:`YDB_ERR_LVUNDEF` as appropriate if no such (sub)tree exists;
 - :code:`YDB_ERR_PARAMINVALID` when :code:`ret_value` is NULL; or :code:`len_alloc < len_used` for at least 1 subscript in :code:`subsarray`; or the :code:`len_used` is non-zero and :code:`buf_addr` is NULL for at least one subscript in :code:`subsarray`;
-- :code:`ERR_MINNRSUBSCRIPTS` or :code:`ERR_MAXNRSUBSCRIPTS` if subscript counts are less than zero or greater than :code:`YDB_MAX_SUBS`;
-- :code:`ERR_JANSSONDLERROR` if a function from the Jansson library fails to dynamically load;
-- :code:`ERR_JANSSONINVALIDJSON` if :code:`ret_value->address` is NULL after the encoder finishes;
-- :code:`ERR_JANSSONENCODEERROR` if an error occurs when calling one of the Jansson encoding functions;
+- :code:`YDB_ERR_MINNRSUBSCRIPTS` or :code:`YDB_ERR_MAXNRSUBSCRIPTS` if subscript counts are less than zero or greater than :code:`YDB_MAX_SUBS`;
+- :code:`YDB_ERR_JANSSONDLERROR` if a function from the Jansson library fails to dynamically load;
+- :code:`YDB_ERR_JANSSONINVALIDJSON` if :code:`ret_value->address` is NULL after the encoder finishes;
+- :code:`YDB_ERR_JANSSONENCODEERROR` if an error occurs when calling one of the Jansson encoding functions or a node has both a value, other than :code:`$CHAR(0)_"{}"` or :code:`$CHAR(0)_"[]"`, and a :code:`""` subscript under it, which would both be encoded as the key :code:`""`;
 - another applicable :ref:`error return code <err-ret-codes>`.
 
 Please see the :ref:`Simple API introduction <c-simple-api>` for details about parameter allocation.

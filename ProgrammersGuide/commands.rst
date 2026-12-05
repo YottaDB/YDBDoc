@@ -4753,7 +4753,11 @@ The format of ZYDECODE command is:
 * If any subscript in the sequence of positive integers, represented by the number at the root node is missing then YottaDB issues a `GVUNDEF <../MessageRecovery/errors.html#gvundef>`_ or `LVUNDEF <../MessageRecovery/errors.html#lvundef>`_ error.
 * An indirection operator and an expression atom evaluating to a list of one or more ZYDECODE arguments form a legal argument for a ZYDECODE.
 * JSON arrays are decoded into M variables starting with subscript 0.
-* As M does not distinguish between strings and numbers, ZYDECODE stores a JSON string that is a canonical M number (for example, ``"123456"``) with a leading ``$CHAR(0)`` (for example, ``$CHAR(0)_"123456"``), so that ZYENCODE encodes it back as a JSON string and not as a JSON number. Likewise, ZYDECODE stores the JSON values ``true``, ``false``, and ``null``, which are not M data types, as ``$CHAR(0)_"true"``, ``$CHAR(0)_"false"``, and ``$CHAR(0)_"null"``. JSON strings that are not canonical M numbers (for example, ``"admin"`` or ``"0123"``) are stored unchanged. An application that needs only the value, and not its JSON type, can remove the leading ``$CHAR(0)``.
+* As M does not distinguish between strings and numbers, ZYDECODE stores a JSON string that is a canonical M number (for example, :code:`"123456"`) with a leading :code:`$CHAR(0)` (for example, :code:`$CHAR(0)_"123456"`), so that ZYENCODE encodes it back as a JSON string and not as a JSON number. Likewise, ZYDECODE stores the JSON values :code:`true`, :code:`false`, and :code:`null`, which are not M data types, as :code:`$CHAR(0)_"true"`, :code:`$CHAR(0)_"false"`, and :code:`$CHAR(0)_"null"`. JSON strings that are not canonical M numbers (for example, :code:`"admin"` or :code:`"0123"`) are stored unchanged. An application that needs only the value, and not its JSON type, can remove the leading :code:`$CHAR(0)`.
+* ZYDECODE stores a JSON integer with all of its digits and issues a `JANSSONINVALIDJSON <../MessageRecovery/errors.html#janssoninvalidjson>`_ error for one that does not fit in a 64-bit integer, which the Jansson library rejects. It stores a JSON real, which the Jansson library reads as an IEEE 754 double, with the fewest significant digits that convert back to that double, so that :code:`42.689803664099244` keeps all of its digits. It stores a JSON number that M numbers cannot hold, which is an integer of more than 18 significant digits, a real outside the `range of M numbers <langfeat.html#numeric-accuracy>`_, or :code:`-0.0`, with a leading :code:`$CHAR(0)` (for example, :code:`$CHAR(0)_"1234567890123456789"`, :code:`$CHAR(0)_"1.5E+50"`, or :code:`$CHAR(0)_"-0.0"`), so that ZYENCODE encodes it back as the same JSON number.
+* ZYDECODE reads JSON numbers the same way whatever locale the process has set, even one that uses a decimal comma.
+* ZYDECODE stores an empty JSON object as :code:`$CHAR(0)_"{}"` and an empty JSON array as :code:`$CHAR(0)_"[]"`, and it stores :code:`$CHAR(0)_"{}"` at the node of a JSON object whose keys are 0 through n - 1, which ZYENCODE would otherwise encode as a JSON array, so that ZYENCODE encodes each back as it was.
+* ZYDECODE stores the keys of a JSON object as subscripts, which M keeps in collation order, so ZYDECODE followed by ZYENCODE can change the order of the keys. JSON does not give the keys of an object an order.
 
 .. note::
 
@@ -4763,7 +4767,7 @@ ZYDECODE provides the ability to deserialize arbitrarily long JSON strings into 
 
 .. important::
 
-   ZYDECODE only supports the UTF-8 character set encoding. Use special care not to use characters which are illegal in UTF-8 when using it with a $ZCHSET of M. Real numbers in JSON use the IEEE 754 double-precision floating point standard, which uses a larger range, but with less precision within that range, than YottaDB's packed binary-coded decimal format; this may result in rounding errors when decoding certain real numbers from the JSON string.
+   ZYDECODE only supports the UTF-8 character set encoding. Use special care not to use characters which are illegal in UTF-8 when using it with a $ZCHSET of M. The Jansson library, which ZYDECODE uses, reads a JSON real as an IEEE 754 double-precision floating point number, which has a larger range than M numbers, but fewer significant digits: 15 to 17, where M numbers have 18. A JSON real written with more significant digits than a double holds comes back from ZYENCODE in the shortest form of that double. A JSON real with an integer value that fits in a 64-bit integer, such as :code:`1.0`, comes back as an integer, while a larger one, such as :code:`1.5e20`, comes back as a real, as ZYENCODE encodes every M integer too large for a 64-bit integer as a real.
 
 ++++++++++++++++++++
 Example of ZYDECODE
@@ -4796,7 +4800,9 @@ This example illustrates how ZYDECODE decodes a JSON string into a global sub-tr
 
 .. note::
 
-   JSON cannot represent a node that has both a value and descendants ($DATA() is 11). ZYENCODE therefore stores the value of such a node under a JSON key that is the empty string (:code:`""`), and ZYDECODE stores the value of every :code:`""` key at the node that contains that key. As a result, M data with :code:`""` subscripts does not survive ZYENCODE followed by ZYDECODE: each :code:`""` subscript level is removed, and the nodes below it move up one level, where they can overwrite nodes that already exist there.
+   JSON cannot represent a node that has both a value and descendants ($DATA() is 11). ZYENCODE therefore stores the value of such a node under a JSON key that is the empty string (:code:`""`), and it also encodes a :code:`""` subscript as the key :code:`""`. ZYDECODE stores the value of a :code:`""` key at the node that contains that key when the value is a string, a number, :code:`true`, :code:`false`, or :code:`null`, and it stores an object or array under the key :code:`""`, empty or not, under a :code:`""` subscript. As a result, M data with :code:`""` subscripts survives ZYENCODE followed by ZYDECODE, except that a value whose last subscript is :code:`""` comes back at the node above it. ZYENCODE issues a `JANSSONENCODEERROR <../MessageRecovery/errors.html#janssonencodeerror>`_ error, which names the node, for a node that has both a value, other than :code:`$CHAR(0)_"{}"` or :code:`$CHAR(0)_"[]"`, and a :code:`""` subscript under it, as it would encode both as the key :code:`""`. Where :code:`""` subscripts are not allowed, in a local variable when `$ydb_lvnullsubs <../AdminOpsGuide/basicops.html#ydb-lvnullsubs>`_ or `VIEW "NOLVNULLSUBS" <#lvnullsubs-nolvnullsubs-neverlvnullsubs>`_ disallows them or in a global variable whose `region does not allow null subscripts <../AdminOpsGuide/gde.html#gde-null-subs-opts>`_, ZYDECODE issues an `LVNULLSUBS <../MessageRecovery/errors.html#lvnullsubs>`_ or `NULSUBSC <../MessageRecovery/errors.html#nulsubsc>`_ error for an object or array under the key :code:`""`.
+
+   JSON data with a :code:`""` key survives ZYDECODE followed by ZYENCODE, with one exception. An object inside another object or array whose only key is :code:`""` comes back as that key's value when the value is a scalar, as nothing else shows that the object was there.
 
 ++++++++++++++++++++++++++++++++++++++++++++++++
 Example of ZYDECODE with empty string subscripts
@@ -4827,12 +4833,25 @@ Example of ZYDECODE with empty string subscripts
    c(1)="{""test"": {"""": {"""": 2, ""subtree"": 1}}}"
 
    YDB>kill d zydecode d=c zwrite d
+   d("test","")=2
+   d("test","","subtree")=1
+
+   YDB>kill b,c set b("test","")=2 write $data(b("test","")),! zyencode c=b zwrite c
+   1
+   c=1
+   c(1)="{""test"": {"""": 2}}"
+
+   YDB>kill d zydecode d=c zwrite d
    d("test")=2
-   d("test","subtree")=1
+
+   YDB>kill b,c set b("test")=1,b("test","")=2 write $data(b("test")),! zyencode c=b zwrite c
+   11
+   %YDB-W-ZYENCODEINCOMPL, Error encountered during ZYENCODE; operation may be incomplete
+   %YDB-E-JANSSONENCODEERROR, JSON encoding error: node = b("test") : its value and the "" subscript under it would both be encoded as the key "" - in ydb_encode_s() call
 
    YDB>
 
-In the third case, :code:`b("test","","subtree")=1` and :code:`b("test","")=2` decode to :code:`d("test")=2` and :code:`d("test","subtree")=1`: the :code:`""` subscript is lost. If :code:`b("test","subtree")` had also existed, only one of the two :code:`"subtree"` values would remain in :code:`d`.
+In the first two cases, :code:`d` is the same as :code:`b`: in the second, ZYENCODE encodes the value of :code:`b("test")` as the key :code:`""`, and ZYDECODE stores it back at the node that contains that key. In the third case, the value of the key :code:`""` under :code:`"test"` is a non-empty object, which ZYDECODE stores under a :code:`""` subscript, so :code:`d` is the same as :code:`b`. In the fourth case, the value of that key is the number 2, which ZYDECODE stores at the node that contains the key, so :code:`b("test","")=2` comes back as :code:`d("test")=2`. In the fifth case, :code:`b("test")` has both a value and a :code:`""` subscript under it, which ZYENCODE would both encode as the key :code:`""`, so it issues an error rather than lose one of them.
 
 -------------------
 ZYENCODE
@@ -4855,7 +4874,12 @@ The format of ZYENCODE command is:
 * If $DATA(glvn2) is 0 then YottaDB issues a `ZYENCODESRCUNDEF <..//MessageRecovery/errors.html#zyencodesrcundef>`_ error.
 * An indirection operator and an expression atom evaluating to a list of one or more ZYENCODE arguments form a legal argument for a ZYENCODE.
 * M variables starting a subscript level with 0, with successive integer subscripts at the same level, with no other subscripts not matching that series, are encoded as JSON arrays, otherwise they are encoded as JSON objects.
-* ZYENCODE encodes a value that is ``$CHAR(0)`` followed by a canonical M number as a JSON string containing that number (for example, ``$CHAR(0)_"123456"`` as ``"123456"``), and encodes the values ``$CHAR(0)_"true"``, ``$CHAR(0)_"false"``, and ``$CHAR(0)_"null"`` as the JSON values ``true``, ``false``, and ``null``. This is the format in which ZYDECODE stores these JSON values, so they round-trip unchanged.
+* ZYENCODE encodes every canonical M number as a JSON number: an integer that fits in a 64-bit integer as a JSON integer, which is exact, and any other number as the nearest IEEE 754 double. It encodes an M string that is not a canonical number and does not start with :code:`$CHAR(0)`, such as :code:`"-0"` or :code:`"1.0"`, as a JSON string.
+* ZYENCODE encodes a value that is :code:`$CHAR(0)` followed by a canonical M number as a JSON string containing that number (for example, :code:`$CHAR(0)_"123456"` as :code:`"123456"`), and encodes the values :code:`$CHAR(0)_"true"`, :code:`$CHAR(0)_"false"`, and :code:`$CHAR(0)_"null"` as the JSON values :code:`true`, :code:`false`, and :code:`null`. This is the format in which ZYDECODE stores these JSON values, so they round-trip unchanged.
+* ZYENCODE encodes :code:`$CHAR(0)_"{}"` and :code:`$CHAR(0)_"[]"`, which ZYDECODE stores for an empty JSON object and an empty JSON array, as an empty object and an empty array. At a node that has nodes under it, ZYENCODE encodes neither one as the key :code:`""`: :code:`$CHAR(0)_"{}"` makes it encode the node as an object, even when the subscripts below it are 0 through n - 1, and it encodes a node with :code:`$CHAR(0)_"[]"` as an array when the subscripts below it are 0 through n - 1 and as an object otherwise. So an application can add nodes under an empty object or array that ZYDECODE stored, or change the subscripts of an object whose keys were 0 through n - 1, and ZYENCODE encodes the result without adding a key :code:`""`.
+* ZYENCODE encodes a JSON number that ZYDECODE stores with a leading :code:`$CHAR(0)` as that number only in the exact form in which ZYDECODE stores it, such as :code:`$CHAR(0)_"1.5E+50"`, which it encodes as :code:`1.5e50`.
+* ZYENCODE encodes any other value that starts with :code:`$CHAR(0)` as a JSON string that keeps the :code:`$CHAR(0)`, such as :code:`$CHAR(0)_"-0"` as :code:`"\\u0000-0"`, which ZYDECODE rejects with a `JANSSONINVALIDJSON <../MessageRecovery/errors.html#janssoninvalidjson>`_ error.
+* ZYENCODE issues a `JANSSONENCODEERROR <../MessageRecovery/errors.html#janssonencodeerror>`_ error, which names the node, for a node that has both a value, other than :code:`$CHAR(0)_"{}"` or :code:`$CHAR(0)_"[]"`, and a :code:`""` subscript under it, as it would encode both as the key :code:`""`.
 
 .. note::
 
@@ -4869,7 +4893,7 @@ ZYENCODE provides the ability to serialize arbitrarily large, and complex, M arr
 
 .. important::
 
-   ZYENCODE only supports the UTF-8 character set encoding. Use special care not to use characters which are illegal in UTF-8 when using it with a $ZCHSET of M. Real numbers in JSON use the IEEE 754 double-precision floating point standard, which uses a larger range, but with less precision within that range, than YottaDB's packed binary-coded decimal format; this may result in rounding errors when encoding certain real numbers into the JSON string.
+   ZYENCODE only supports the UTF-8 character set encoding. Use special care not to use characters which are illegal in UTF-8 when using it with a $ZCHSET of M. The Jansson library, which ZYENCODE uses, writes a JSON real from an IEEE 754 double-precision floating point number, which has a larger range than M numbers, but fewer significant digits: 15 to 17, where M numbers have 18. ZYENCODE encodes an M integer that fits in a 64-bit integer exactly, as a JSON integer. It encodes a larger M integer as a JSON real, in exponent form, such as :code:`1e20` for :code:`100000000000000000000`, because JSON readers do not commonly support larger integers: the Jansson library, which ZYDECODE also uses, rejects a JSON integer that does not fit in a 64-bit integer, and JavaScript's :code:`JSON.parse()` reads every JSON number as a double. An M number with more significant digits than a double holds, such as :code:`.333333333333333333` (1/3 in M) or :code:`123456789012345678000`, is encoded as the nearest double, so ZYDECODE brings it back with only the digits that double keeps.
 
 ++++++++++++++++++++
 Example of ZYENCODE
