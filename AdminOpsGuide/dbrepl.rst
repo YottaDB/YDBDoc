@@ -4034,7 +4034,7 @@ Instructs the Source or Receiver Server to use the TLS certificate and private k
 -[NO]PLAINtextfallback
 ************************
 
-Specifies whether the replication server is permitted to fallback to plaintext communication. The default is -NOPLAINtextfallback. If NOPLAINTEXTFALLBACK is in effect, YottaDB issues a REPLNOTLS error in the event it is unable to establish a TLS connection. If PLAINTEXTFALLBACK is in effect, in the event of a failure to establish a TLS connection, YottaDB issues REPLNOTLS as a warning. Once a permitted plaintext replication connection is established for a connection session, YottaDB never attempts to switch that connection session to TLS connection.
+Specifies whether the replication server is permitted to fallback to plaintext communication. PLAINTEXTFALLBACK or NOPLAINTEXTFALLBACK overrides the `plaintext-fallback <./tls.html#plaintext-fallback>`_ option in the TLS configuration file. If the qualifier is omitted, the configuration file option determines whether fallback is permitted, and if the configuration file does not specify plaintext-fallback, the default is NOPLAINTEXTFALLBACK. If NOPLAINTEXTFALLBACK is in effect, YottaDB issues an error, such as REPLNOTLS, TLSHANDSHAKE or TLSCONVSOCK, in the event it is unable to establish a TLS connection. If PLAINTEXTFALLBACK is in effect, YottaDB issues the same message as a warning and continues without TLS. Once a permitted plaintext replication connection is established for a connection session, YottaDB never attempts to switch that connection session to TLS connection.
 
 *********************************
 -RENEGotiate_interval=<minutes>

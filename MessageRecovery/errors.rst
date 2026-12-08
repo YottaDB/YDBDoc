@@ -12211,7 +12211,7 @@ REPLNOTLS
 
 REPLNOTLS, xxxx requested TLS/SSL communication but the yyyy was either not started with TLSID qualifier or does not support TLS/SSL protocol
 
-MUPIP Error: This indicates that xxxx (Source Side or Receiver Side) requested TLS/SSL communication but the other side was not started with a TLSID qualifier or was a previous version that does not support TLS/SSL protocol.
+MUPIP Error: This indicates that xxxx (Source Side or Receiver Side) requested TLS/SSL communication but the other side was not started with a TLSID qualifier or was a previous version that does not support TLS/SSL protocol. If plaintext fallback is permitted, by the `PLAINTEXTFALLBACK <../AdminOpsGuide/dbrepl.html#no-plaintextfallback>`_ qualifier or the `plaintext-fallback <../AdminOpsGuide/tls.html#plaintext-fallback>`_ option of the TLS configuration file, the server issues REPLNOTLS as a warning and continues without TLS.
 
 Action: If both sides are running with the latest version, then make sure the TLSID qualifier is specified for both the Source and Receiver Server startup commands. If one of the instances involved in the replication is a previous version, upgrade it to the latest version to support TLS.
 
@@ -14313,7 +14313,7 @@ TLSCONVSOCK
 
 TLSCONVSOCK, Failed to convert Unix TCP/IP socket to TLS/SSL aware socket
 
-Run Time/MUPIP Error: This indicates that an attempt to establish TLS/SSL connection failed.
+Run Time/MUPIP Error: This indicates that an attempt to establish TLS/SSL connection failed. A replication server for which plaintext fallback is permitted, by the `PLAINTEXTFALLBACK <../AdminOpsGuide/dbrepl.html#no-plaintextfallback>`_ qualifier or the `plaintext-fallback <../AdminOpsGuide/tls.html#plaintext-fallback>`_ option of the TLS configuration file, issues TLSCONVSOCK as a warning and continues without TLS.
 
 Action: Review the following TEXT message from the plug-in for additional diagnostic information, review your keys and related certificates, and adjust the environment accordingly.
 

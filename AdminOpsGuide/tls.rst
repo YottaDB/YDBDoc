@@ -151,6 +151,18 @@ When placing the private key for a certificate at the beginning of the certifica
    -----END CERTIFICATE-----
     [empty line]
 
+++++++++++++++++++
+plaintext-fallback
+++++++++++++++++++
+
+Takes an integer value. A positive value permits a replication server to fall back to plaintext communication when it cannot use TLS for a connection, as if it had been started with `PLAINTEXTFALLBACK <./dbrepl.html#no-plaintextfallback>`_. Zero or a negative value does not. A plaintext-fallback specified at the tls level applies to all tlsids; one specified in a tlsid section overrides the tls level value for that tlsid, whether to enable or disable fallback.
+
+The plaintext-fallback option sets a default, which applies only when the MUPIP command that starts the server omits the [NO]PLAINTEXTFALLBACK qualifier. The qualifier, whether PLAINTEXTFALLBACK or NOPLAINTEXTFALLBACK, overrides the configuration file. When fallback is permitted, the server continues without TLS, and issues as a warning `TLSHANDSHAKE <../MessageRecovery/errors.html#tlshandshake>`_ if the TLS handshake fails, `TLSCONVSOCK <../MessageRecovery/errors.html#tlsconvsock>`_ if it cannot create a TLS socket for the connection, or `REPLNOTLS <../MessageRecovery/errors.html#replnotls>`_ if the other side of the connection does not request TLS.
+
+Since the TLS plugin reads the configuration file, the plaintext-fallback option is not available to a server that fails to load the plugin (`TLSDLLNOOPEN <../MessageRecovery/errors.html#tlsdllnoopen>`_) or to initialize TLS (`TLSINIT <../MessageRecovery/errors.html#tlsinit>`_). Only PLAINTEXTFALLBACK permits fallback after those errors.
+
+YottaDB applies plaintext-fallback only to replication servers, and ignores it for SOCKET devices, because the fallback is part of the replication protocol. An application using SOCKET devices can achieve a similar result by checking `$DEVICE <../ProgrammersGuide/isv.html#device>`_ for the reason a TLS connection failed and reacting appropriately. For more information, refer to WRITE /TLS in the `WRITE Command <../ProgrammersGuide/ioproc.html#write-command>`_ section of the M Programmer's Guide.
+
 ++++++++++++++
 session-id-hex
 ++++++++++++++
