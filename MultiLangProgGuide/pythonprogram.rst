@@ -1,6 +1,6 @@
 .. ###############################################################
 .. #                                                             #
-.. # Copyright (c) 2019-2025 YottaDB LLC and/or its subsidiaries.#
+.. # Copyright (c) 2019-2026 YottaDB LLC and/or its subsidiaries.#
 .. # All rights reserved.                                        #
 .. #                                                             #
 .. #     This document contains the intellectual property        #
@@ -487,11 +487,11 @@ As a wrapper for the C function :ref:`ydb-delete-s-st-fn`, :code:`delete_node()`
 
     yottadb.set("mylocal", ("sub1",), "test1")
     yottadb.set("mylocal", ("sub1", "sub2"), "test2")
-    print(yottadb.get("mylocal", ("sub1",))  # Prints b'test1'
-    print(yottadb.get("mylocal", ("sub1", "sub2"))  # Prints b'test2'
+    print(yottadb.get("mylocal", ("sub1",)))  # Prints b'test1'
+    print(yottadb.get("mylocal", ("sub1", "sub2")))  # Prints b'test2'
     yottadb.delete_node("mylocal", ("sub1",))
-    print(yottadb.get("mylocal", ("sub1",))  # Prints None
-    print(yottadb.get("mylocal", ("sub1", "sub2"))  # Prints b'test2'
+    print(yottadb.get("mylocal", ("sub1",)))  # Prints None
+    print(yottadb.get("mylocal", ("sub1", "sub2")))  # Prints b'test2'
 
 ++++++++++++++++++++
 Python delete_tree()
@@ -533,9 +533,9 @@ As a wrapper for the C function :ref:`ydb-get-s-st-fn`, :code:`get()` returns th
 
 .. code-block:: python
 
-    print(yottadb.get("mylocal", ("sub1", "sub2"))  # Prints None
+    print(yottadb.get("mylocal", ("sub1", "sub2")))  # Prints None
     yottadb.set("mylocal", ("sub1", "sub2"), "test")
-    print(yottadb.get("mylocal", ("sub1", "sub2"))  # Prints b'test'
+    print(yottadb.get("mylocal", ("sub1", "sub2")))  # Prints b'test'
 
 +++++++++++++
 Python incr()
@@ -909,7 +909,7 @@ If the underlying :ref:`ydb-str2zwr-s-st-fn` call returns an error, the function
 .. code-block:: python
 
     print(yottadb.str2zwr(b'X\x00ABC'))  # Prints b'"X"_$C(0)_"ABC"'
-    print(yottadb.str2zwr(b'X\x00ABC').decode('utf-8')  # Prints "X"_$C(0)_"ABC"
+    print(yottadb.str2zwr(b'X\x00ABC').decode('utf-8'))  # Prints "X"_$C(0)_"ABC"
 
 +++++++++++++++++++++++
 Python subscript_next()
