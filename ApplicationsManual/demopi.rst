@@ -1,6 +1,6 @@
 .. ###############################################################
 .. #                                                             #
-.. # Copyright (c) 2023-2025 YottaDB LLC and/or its subsidiaries.#
+.. # Copyright (c) 2023-2026 YottaDB LLC and/or its subsidiaries.#
 .. # All rights reserved.                                        #
 .. #                                                             #
 .. #     This document contains the intellectual property        #
@@ -288,6 +288,7 @@ Here is the code for the LCD display:
     import adafruit_character_lcd.character_lcd as characterlcd
     import board
     from datetime import datetime
+    from time import sleep
     # Modify this if you have a different sized character LCD
     lcd_columns = 16
     lcd_rows = 2
@@ -309,14 +310,14 @@ Here is the code for the LCD display:
 
     while True:
         # date and time
-    lcd_line_1 = datetime.now().strftime('%b %d  %H:%M:%S\n')
-    # Other code...
-    lcd_line_2 = str(pir_out) + '|' + str(temp_rounded) + '|' + str(eCO2) + '|' + str(TVOC) + '       '
-    # Other code...
-    # combine both lines into one update to the display
-    lcd.message = lcd_line_1 + lcd_line_2
+        lcd_line_1 = datetime.now().strftime('%b %d  %H:%M:%S\n')
+        # Other code...
+        lcd_line_2 = str(pir_out) + '|' + str(temp_rounded) + '|' + str(eCO2) + '|' + str(TVOC) + '       '
+        # Other code...
+        # combine both lines into one update to the display
+        lcd.message = lcd_line_1 + lcd_line_2
 
-    sleep(1)
+        sleep(1)
 
 ++++++++++++++++++++++
 Saving data to YottaDB

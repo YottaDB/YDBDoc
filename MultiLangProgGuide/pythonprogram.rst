@@ -192,15 +192,15 @@ Below are examples illustrating how to handle exceptions both with and without u
 .. code-block:: python
 
     import yottadb
-    from yottadb import YDBError
+    from yottadb import YDBError, YDBNodeEnd
 
     try:
-        yottadb.get(varname="^myglobal", subsarray=("sub1", "sub2"))
+        yottadb.get(name="^myglobal", subsarray=("sub1", "sub2"))
     except YDBError:
         print("Generic case: handle any error issued by YottaDB")
 
     try:
-        yottadb.node_next(varname="^myglobal", subsarray=("sub1", "sub2"))
+        yottadb.node_next(name="^myglobal", subsarray=("sub1", "sub2"))
     except YDBNodeEnd:
         print("Specific case: handle YDB_ERR_NODEEND differently")
 
@@ -269,7 +269,7 @@ Intrinsic special variables may be accessed in the same way as global or local v
 
 .. code-block:: python
 
-    print(yottadb.get(("$ZYRELEASE",)))  # Print the current YottaDB release information
+    print(yottadb.get("$ZYRELEASE"))  # Print the current YottaDB release information
 
 The length of strings (values and subscripts) in YottaDB is variable, as is the number of subscripts a local or global variable can have. However, in the case of the Python wrapper, such considerations are handled within the wrapper itself such that users need not concern themselves with memory allocation or management. Rather, users may simply pass valid Python objects to the wrapper (i.e. :code:`str`, :code:`bytes`, or, when setting values, :code:`int` objects), which will take care of any memory allocation and management as needed.
 
@@ -436,6 +436,8 @@ A call-in table can be specified at process startup with the environment variabl
 
 .. code-block:: python
 
+    import os
+
     cur_handle = yottadb.open_ci_table(os.getcwd() + "/tests/calltab.ci")
     yottadb.switch_ci_table(cur_handle)
 
@@ -447,7 +449,7 @@ Python data()
 
 .. code-block:: python
 
-    def data(varname: AnyStr, subsarray: Tuple[AnyStr] = ()) -> int
+    def data(name: AnyStr, subsarray: Tuple[AnyStr] = ()) -> int
 
 As a wrapper for the C function :ref:`ydb-data-s-st-fn`, :code:`data()` returns an integer value of 0, 1, 10, or 11 for the specified local or global variable node indicating what data may or may not be stored on or under that node. The meaning of these values is as follows:
 
@@ -476,7 +478,7 @@ Python delete_node()
 
 .. code-block:: python
 
-    def delete_node(varname: AnyStr, subsarray: Tuple[AnyStr] = ()) -> None
+    def delete_node(name: AnyStr, subsarray: Tuple[AnyStr] = ()) -> None
 
 As a wrapper for the C function :ref:`ydb-delete-s-st-fn`, :code:`delete_node()` deletes the value stored at the given local or global variable node, if any, but leaves any subtree intact.
 
@@ -499,7 +501,7 @@ Python delete_tree()
 
 .. code-block:: python
 
-    def delete_tree(varname: AnyStr, subsarray: Tuple[AnyStr] = ()) -> None
+    def delete_tree(name: AnyStr, subsarray: Tuple[AnyStr] = ()) -> None
 
 As a wrapper for the C function :ref:`ydb-delete-s-st-fn`, :code:`delete_tree()` deletes both the value and subtree, if any, of the given local or global variable node.
 
@@ -522,7 +524,7 @@ Python get()
 
 .. code-block:: python
 
-    def get(varname: AnyStr, subsarray: Tuple[AnyStr] = ()) -> Optional[bytes]
+    def get(name: AnyStr, subsarray: Tuple[AnyStr] = ()) -> Optional[bytes]
 
 As a wrapper for the C function :ref:`ydb-get-s-st-fn`, :code:`get()` returns the value at the referenced global or local variable node, or intrinsic special variable.
 
@@ -543,7 +545,7 @@ Python incr()
 
 .. code-block:: python
 
-    def incr(varname: AnyStr, subsarray: Tuple[AnyStr] = (), increment: Union[int, float, str, bytes] = "1") -> bytes
+    def incr(name: AnyStr, subsarray: Tuple[AnyStr] = (), increment: Union[int, float, str, bytes] = "1") -> bytes
 
 As a wrapper for the C function :ref:`ydb-incr-s-st-fn`, :code:`incr()` atomically increments the referenced global or local variable node by the value of :code:`increment`, with the result stored in the node and returned by the function. The value of the unit of incrementation may be passed as either a Python :code:`str` or :code:`int` object.
 
@@ -583,12 +585,15 @@ The following example provides a demonstration of basic locking operations. The 
 
     import multiprocessing
     import datetime
+    import sys
+    import time
+    from typing import Union
 
     # Lock a value in the database
     def lock_value(node: Union[yottadb.Node, tuple], interval: int = 2, timeout: int = 1):
         # Extract node information from node object to compose lock_incr()/lock_decr() calls
         if isinstance(node, yottadb.Node):
-            varname = node.varname
+            varname = node.name
             subsarray = node.subsarray
         else:
             varname = node[0]
@@ -652,7 +657,7 @@ Python lock_decr()
 
 .. code-block:: python
 
-    def lock_decr(varname: AnyStr, subsarray: Tuple[AnyStr] = ()) -> None
+    def lock_decr(name: AnyStr, subsarray: Tuple[AnyStr] = ()) -> None
 
 As a wrapper for the C function :ref:`ydb-lock-decr-s-st-fn`, :code:`lock_decr()` decrements the count of the lock name referenced, releasing it if the count goes to zero or ignoring the invocation if the process does not hold the lock.
 
@@ -660,6 +665,8 @@ As a wrapper for the C function :ref:`ydb-lock-decr-s-st-fn`, :code:`lock_decr()
 - If the underlying :ref:`ydb-lock-decr-s-st-fn` call returns an error, the function raises an exception containing the error code and message.
 
 .. code-block:: python
+
+    import datetime
 
     t1 = datetime.datetime.now()
     yottadb.lock_incr("test2", ("sub1",))  # Increment lock on a local variable node, locking it
@@ -674,7 +681,7 @@ Python lock_incr()
 
 .. code-block:: python
 
-    def lock_incr(varname: AnyStr, subsarray: Tuple[AnyStr] = (), timeout_nsec: int = 0) -> None
+    def lock_incr(name: AnyStr, subsarray: Tuple[AnyStr] = (), timeout_nsec: int = 0) -> None
 
 As a wrapper for the C function :ref:`ydb-lock-incr-s-st-fn`, :code:`lock_incr()` attempts to acquire the referenced lock resource name without releasing any locks the process already holds.
 
@@ -685,6 +692,8 @@ As a wrapper for the C function :ref:`ydb-lock-incr-s-st-fn`, :code:`lock_incr()
 - If the underlying :ref:`ydb-lock-incr-s-st-fn` call returns any other error, the function raises an exception containing the error code and message.
 
 .. code-block:: python
+
+    import datetime
 
     t1 = datetime.datetime.now()
     yottadb.lock_incr("test2", ("sub1",))  # Increment lock on a local variable node, locking it
@@ -716,7 +725,7 @@ Python node_next()
 
 .. code-block:: python
 
-    def node_next(varname: AnyStr, subsarray: Tuple[AnyStr] = ()) -> Tuple[bytes, ...]
+    def node_next(name: AnyStr, subsarray: Tuple[AnyStr] = ()) -> Tuple[bytes, ...]
 
 As a wrapper for the C function :ref:`ydb-node-next-s-st-fn`, :code:`node_next()` facilitates traversal of a local or global variable tree.
 
@@ -730,7 +739,7 @@ As a wrapper for the C function :ref:`ydb-node-next-s-st-fn`, :code:`node_next()
     # Initialize a test node and maintain full subscript list for later validation
     subs = []
     for i in range(1, 6):
-        all_subs.append((b"sub" + bytes(str(i), encoding="utf-8")))
+        subs.append((b"sub" + bytes(str(i), encoding="utf-8")))
         yottadb.set("mylocal", subs, ("val" + str(i)))
     # Begin iteration over subscripts of node
     node_subs = ()
@@ -747,7 +756,7 @@ Python node_previous()
 
 .. code-block:: python
 
-    def node_previous(varname: AnyStr, subsarray: Tuple[AnyStr] = ()) -> Tuple[bytes, ...]
+    def node_previous(name: AnyStr, subsarray: Tuple[AnyStr] = ()) -> Tuple[bytes, ...]
 
 As a wrapper for the C function :ref:`ydb-node-previous-s-st-fn`, :code:`node_previous()` facilitates reverse traversal of a local or global variable tree.
 
@@ -761,7 +770,7 @@ As a wrapper for the C function :ref:`ydb-node-previous-s-st-fn`, :code:`node_pr
     # Initialize test node and maintain full subscript list for later validation
     subs = []
     for i in range(1, 6):
-        all_subs.append((b"sub" + bytes(str(i), encoding="utf-8")))
+        subs.append((b"sub" + bytes(str(i), encoding="utf-8")))
         yottadb.set("mylocal", subs, ("val" + str(i)))
     # Begin iteration over subscripts of node
     node_subs = yottadb.node_previous("mylocal", subs)
@@ -779,9 +788,9 @@ Python nodes()
 
 .. code-block:: python
 
-    def nodes(varname: bytes, subsarray: Tuple[bytes] = ()) -> NodesIter:
+    def nodes(name: bytes, subsarray: Tuple[bytes] = ()) -> NodesIter:
 
-The :code:`nodes()` function provides a convenient, Pythonic interface for iteratively performing traversals starting from the given YottaDB local or global variable node, as specified by the :code:`varname` and :code:`subscripts` arguments.
+The :code:`nodes()` function provides a convenient, Pythonic interface for iteratively performing traversals starting from the given YottaDB local or global variable node, as specified by the :code:`name` and :code:`subsarray` arguments.
 
 Specifically, :code:`nodes()` returns a Python :code:`NodesIter` iterator object that yields a :code:`List` of subscripts representing the next node in the tree on each iteration, in accordance with the behavior for `Python node_next()`_.
 
@@ -876,7 +885,7 @@ Python set()
 
 .. code-block:: python
 
-    def set(varname: AnyStr, subsarray: Tuple[AnyStr] = (), value: AnyStr = "") -> None
+    def set(name: AnyStr, subsarray: Tuple[AnyStr] = (), value: AnyStr = "") -> None
 
 As a wrapper for the C function :ref:`ydb-set-s-st-fn`, :code:`set()` updates the value at the referenced local or global variable node, or the intrinsic special variable to the value contained in the Python :code:`str` or :code:`bytes` object passed via the :code:`value` parameter.
 
@@ -917,7 +926,7 @@ Python subscript_next()
 
 .. code-block:: python
 
-    def subscript_next(varname: AnyStr, subsarray: Tuple[AnyStr] = ()) -> bytes
+    def subscript_next(name: AnyStr, subsarray: Tuple[AnyStr] = ()) -> bytes
 
 As a wrapper for the C function :ref:`ydb-subscript-next-s-st-fn`, :code:`subscript_next()` facilitates traversal of a local or global variable sub-tree. A node or subtree does not have to exist at the specified node.
 
@@ -926,7 +935,7 @@ As a wrapper for the C function :ref:`ydb-subscript-next-s-st-fn`, :code:`subscr
 - If there is no next node or subtree at that level of the subtree, a :code:`yottadb.YDBNodeEnd` exception will be raised.
 - If the underlying :ref:`ydb-subscript-next-s-st-fn` call returns any other error, the function raises an exception containing the error code and message.
 
-In the special case where :code:`subsarray` is empty, :code:`subscript_next()` returns the name of the next global or local variable, and raises a :code:`yottadb.YDBNodeEnd` exception if there is no global or local variable following :code:`varname`.
+In the special case where :code:`subsarray` is empty, :code:`subscript_next()` returns the name of the next global or local variable, and raises a :code:`yottadb.YDBNodeEnd` exception if there is no global or local variable following :code:`name`.
 
 .. code-block:: python
 
@@ -939,26 +948,26 @@ In the special case where :code:`subsarray` is empty, :code:`subscript_next()` r
 
    # Get first subscript of the second subscript level
    subscript = yottadb.subscript_next("^myglobal", ("sub1", ""))
-   print(subscript)  # Prints 'sub2'
+   print(subscript)  # Prints b'sub2'
    while True:
        try:
-	   subscript = yottadb.subscript_next("^myglobal", ("sub1", subscript))
-	   print(subscript)  # Prints 'sub3', 'sub4', and 'sub5', successively
+           subscript = yottadb.subscript_next("^myglobal", ("sub1", subscript))
+           print(subscript)  # Prints b'sub3', b'sub4', and b'sub5', successively
        except yottadb.YDBNodeEnd:
-	   break
+           break
 
    # subscript_next() also works with subscripts that include data that is not ASCII or valid UTF-8
    yottadb.set("mylocal", (b"sub1\x80",), "val1")  # Test subscripts with byte strings that are not ASCII or valid UTF-8
    yottadb.set("mylocal", (b"sub2\x80", "sub7"), "val2")
    yottadb.set("mylocal", (b"sub3\x80", "sub7"), "val3")
    yottadb.set("mylocal", (b"sub4\x80", "sub7"), "val4")
-   print(yottadb.subscript_next(varname="mylocal", subsarray=("",)))  # Prints b"sub1\x80"
-   print(yottadb.subscript_next(varname="mylocal", subsarray=("sub1\x80",)))  # Prints b"sub2\x80"
-   print(yottadb.subscript_next(varname="mylocal", subsarray=("sub2\x80",)))  # Prints b"sub3\x80"
-   print(yottadb.subscript_next(varname="mylocal", subsarray=("sub3\x80",)))  # Prints b"sub4\x80"
+   print(yottadb.subscript_next(name="mylocal", subsarray=("",)))  # Prints b"sub1\x80"
+   print(yottadb.subscript_next(name="mylocal", subsarray=("sub1\x80",)))  # Prints b"sub2\x80"
+   print(yottadb.subscript_next(name="mylocal", subsarray=("sub2\x80",)))  # Prints b"sub3\x80"
+   print(yottadb.subscript_next(name="mylocal", subsarray=("sub3\x80",)))  # Prints b"sub4\x80"
 
    try:
-       print(yottadb.subscript_next(varname="mylocal", subsarray=("sub4\x80",)))
+       print(yottadb.subscript_next(name="mylocal", subsarray=("sub4\x80",)))
    except yottadb.YDBNodeEnd:
        pass
 
@@ -968,7 +977,7 @@ Python subscript_previous()
 
 .. code-block:: python
 
-    def subscript_previous(varname: AnyStr, subsarray: Tuple[AnyStr] = ()) -> bytes
+    def subscript_previous(name: AnyStr, subsarray: Tuple[AnyStr] = ()) -> bytes
 
 As a wrapper for the C function :ref:`ydb-subscript-previous-s-st-fn`, :code:`subscript_previous()` facilitates reverse traversal of a local or global variable sub-tree. A node or subtree does not have to exist at the specified node.
 
@@ -977,7 +986,7 @@ As a wrapper for the C function :ref:`ydb-subscript-previous-s-st-fn`, :code:`su
 - If there is no next node or subtree at that level of the subtree, a :code:`yottadb.YDBNodeEnd` exception will be raised.
 - If the underlying :ref:`ydb-subscript-previous-s-st-fn` call returns any other error, the function raises an exception containing the error code and message.
 
-In the special case where :code:`subsarray` is empty :code:`subscript_previous()` returns the name of the previous global or local variable, and raises a :code:`yottadb.YDBNodeEnd` exception if there is no global or local variable preceding :code:`varname`.
+In the special case where :code:`subsarray` is empty :code:`subscript_previous()` returns the name of the previous global or local variable, and raises a :code:`yottadb.YDBNodeEnd` exception if there is no global or local variable preceding :code:`name`.
 
 .. code-block:: python
 
@@ -988,10 +997,11 @@ In the special case where :code:`subsarray` is empty :code:`subscript_previous()
 
     # Get last subscript of the second subscript level
     subscript = yottadb.subscript_previous("^myglobal", ("sub1", ""))
-    print(subscript)  # Prints 'sub5'
+    print(subscript)  # Prints b'sub5'
     while True:
         try:
-            print(yottadb.subscript_previous("^myglobal", ("sub1", subscript)))  # Prints 'sub4', 'sub3', and 'sub2', successively
+            subscript = yottadb.subscript_previous("^myglobal", ("sub1", subscript))
+            print(subscript)  # Prints b'sub4', b'sub3', and b'sub2', successively
         except yottadb.YDBNodeEnd as e:
             break
 
@@ -1001,9 +1011,9 @@ Python subscripts()
 
 .. code-block:: python
 
-    def subscripts(varname: AnyStr, subsarray: Tuple[AnyStr] = ()) -> SubscriptsIter
+    def subscripts(name: AnyStr, subsarray: Tuple[AnyStr] = ()) -> SubscriptsIter
 
-The :code:`subscripts()` function provides a convenient, Pythonic interface for iteratively performing traversals at the specified subscript level, starting from the given YottaDB local or global variable node, as specified by the :code:`varname` and :code:`subscripts` arguments.
+The :code:`subscripts()` function provides a convenient, Pythonic interface for iteratively performing traversals at the specified subscript level, starting from the given YottaDB local or global variable node, as specified by the :code:`name` and :code:`subsarray` arguments.
 
 Specifically, :code:`subscripts()` returns a Python :code:`SubscriptsIter` iterator object that yields a :code:`bytes` object representing the next subscript at the given subscript level on each iteration, in accordance with the behavior for `Python subscript_next()`_.
 
@@ -1059,7 +1069,7 @@ Python tp()
 
 .. code-block:: python
 
-    def tp(callback: object, args: tuple = None, transid: str = "", varnames: Tuple[AnyStr] = None, **kwargs,)
+    def tp(callback: object, args: tuple = None, transid: str = "", names: Tuple[AnyStr] = None, **kwargs,)
 
 As a wrapper for the C function :ref:`ydb-tp-s-st-fn`, :code:`tp()` provides an interface for performing basic YottaDB transaction processing from Python code. Specifically, :code:`tp()` allows users of the Python wrapper to safely call user-defined Python functions containing transaction logic that modifies or updates one or more nodes within a YottaDB database.
 
@@ -1067,13 +1077,13 @@ A function implementing logic for a transaction should raise one of the followin
 
 - If :code:`args` is not specified, :code:`None` is passed by default.
 - If :code:`transid` is not specified, the empty string is passed by default.
-- If :code:`varnames` is not specified, :code:`None` is passed by default.
+- If :code:`names` is not specified, :code:`None` is passed by default.
 - When application logic successfully completes execution, no exception should be raised and the transaction can be committed. The YottaDB database engine will commit the transaction if it is able to and, if not, it will call the function again.
 - :code:`YDBTPRestart` is raised to indicate that the transaction should restart, either because application logic has so determined or because a YottaDB function called by the function has returned :code:`YDB_TP_RESTART`.
 - :code:`YDBTPRollback` is raised to indicate that :code:`tp()` should not commit the transaction, and should raise a :code:`YDBTPRollback` to the caller.
 - If the underlying :ref:`ydb-tp-s-st-fn` call returns any other error, the function raises an exception containing the error code and message.
 
-The :code:`varnames` list passed to the :code:`tp()` method is a list of local variables whose values should be saved, and restored to their original values when the transaction restarts. If the :code:`varnames` is :code:`None`, no local variables are saved and restored. If :code:`varnames` contains one element and that sole element is the string "*" all local variables are saved and restored.
+The :code:`names` list passed to the :code:`tp()` method is a list of local variables whose values should be saved, and restored to their original values when the transaction restarts. If the :code:`names` is :code:`None`, no local variables are saved and restored. If :code:`names` contains one element and that sole element is the string "*" all local variables are saved and restored.
 
 A case-insensitive value of "BA" or "BATCH" for :code:`transid` indicates to YottaDB that it need not ensure Durability for this transaction (it continues to ensure Atomicity, Consistency, and Isolation), as discussed under :ref:`ydb-tp-s-st-fn`.
 
@@ -1109,7 +1119,7 @@ The following example demonstrates a simple usage of :code:`tp()`. Specifically,
             except yottadb.YDBTPRestart:
                 continue
 
-    return yottadb.YDB_OK
+        return yottadb.YDB_OK
 
 
     # Define a simple wrapper function to call the callback function via tp().
@@ -1344,8 +1354,8 @@ This property references :code:`Node.data` internally, and is provided for conve
 
     node = yottadb.Node("mylocal", ("sub1", "sub2"))
     node.value = "test"
-    print(node.has_tree) # Prints False
-    print(node.parent.has_tree) # Prints True
+    print(node.has_subtree) # Prints False
+    print(node.parent.has_subtree) # Prints True
 
 +++++++++
 Node.leaf
@@ -1463,22 +1473,6 @@ Example:
     # node["sub2"] == b'1'
     # node["sub3"] == b'2'
     # node["sub4"] == b'3'
-
-++++++++++++++++++++
-Node.subsarray_nodes
-++++++++++++++++++++
-
-.. code-block:: python
-
-    @property
-    def subsarray_nodes(self) -> List["Node"]:
-
-:code:`Node.subsarray_nodes` provides a class property that returns the subscripts of the global or local variable node represented by the given :code:`Node` object as a :code:`List` of other :code:`Node` objects. Each of these :code:`Node` objects represents a full YottaDB global or local variable node (variable name and subscripts).
-
-.. code-block:: python
-
-    node = yottadb.Node("mylocal", ("sub1", "sub2"))
-    print(node.subsarray_nodes) # Prints [Node:mylocal("sub1"), Node:mylocal("sub1","sub2")]
 
 ++++++++++
 Node.value
@@ -1634,17 +1628,17 @@ The inverse of `Node.save_json()`_, ``Node.load_json()`` retrieves JSON data sto
     rxnorm.delete_tree()
     rxnorm.save_json(original_json)
 
-    saved_json = node.load_json()
+    saved_json = rxnorm.load_json()
     # Set database node: ^rxnorm("ndcInfoList","ndcInfo","3","ndc11")="00069306087"
     rxnorm("ndcInfoList", "ndcInfo", "3", "ndc11").value = b'00069306087'
     revised_json = rxnorm.load_json()
 
     with open('original.json', 'w', encoding='utf-8') as f:
-        json.dump(original_json, f, sort_nodes = True, indent=4)
+        json.dump(original_json, f, sort_keys = True, indent=4)
     with open('saved.json', 'w', encoding='utf-8') as f:
-        json.dump(saved_json, f, sort_nodes = True, indent=4)
+        json.dump(saved_json, f, sort_keys = True, indent=4)
     with open('revised.json', 'w', encoding='utf-8') as f:
-        json.dump(revised_json, f, sort_nodes = True, indent=4)
+        json.dump(revised_json, f, sort_keys = True, indent=4)
 
 ++++++++++++++++
 Node.load_tree()
@@ -1751,12 +1745,15 @@ The following example provides a demonstration of basic :code:`Node` locking ope
 
     import multiprocessing
     import datetime
+    import sys
+    import time
+    from typing import Union
 
 
     # Lock a value in the database
     def lock_value(node: Union[yottadb.Node, tuple], interval: int = 2, timeout: int = 1):
         if isinstance(node, yottadb.Node):
-            varname = node.varname
+            varname = node.name
             subsarray = node.subsarray
         else:
             varname = node[0]
@@ -1817,6 +1814,7 @@ In the event of an error in the underlying :ref:`ydb-lock-decr-s-st-fn` call, a 
 
     import multiprocessing
     import datetime
+    import time
 
 
     node = yottadb.Node("^myglobal", ("sub1",))
