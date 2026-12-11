@@ -105,19 +105,19 @@ YottaDB uses an :ref:`external call table <example-external-call-table>` to map 
 
 .. code-block:: none
 
-   entryref: return-value routine-name (parameter, parameter, ... ) [: [SIGSAFE] [TPNOTACIDSAFE]]
+   entryref: return-value routine-name (parameter, parameter, ... ) [: [SIGSAFE] [TPACIDSAFE]]
 
 The optional case-insensitive keyword SIGSAFE following the parameter list specifies that the external call does not create its own signal handlers. This allows YottaDB to avoid burdensome signal handler coordination for the external call. By default, YottaDB saves and restores signal setups for external calls.
 
-The optional case-insensitive keyword TPNOTACIDSAFE following the parameter list specifies that the external call is short and does not block, that is, the external call does no I/O that can wait, does not sleep, and does not wait for another process. Inside a TP transaction, YottaDB does not perform the TPNOTACID check before such a call, so in the final retry the process keeps the database critical sections across the call and the transaction commits. Without TPNOTACIDSAFE, an external call in the final retry of a transaction releases the critical sections, so the transaction can restart again, and once the number of times the transaction has restarted ($TRESTART) exceeds ydb_tpnotacidtries (default 16), the call raises a TPNOTACID error. An external call declared TPNOTACIDSAFE follows the same rules as a ydb_tp_s() callback in the final retry.
+The optional case-insensitive keyword TPACIDSAFE following the parameter list specifies that the external call is short and does not block, that is, the external call does no I/O that can wait, does not sleep, and does not wait for another process. Inside a TP transaction, YottaDB does not perform the TPNOTACID check before such a call, so in the final retry the process keeps the database critical sections across the call and the transaction commits. Without TPACIDSAFE, an external call in the final retry of a transaction releases the critical sections, so the transaction can restart again, and once the number of times the transaction has restarted ($TRESTART) exceeds ydb_tpnotacidtries (default 16), the call raises a TPNOTACID error. An external call declared TPACIDSAFE follows the same rules as a ydb_tp_s() callback in the final retry.
 
-Declare TPNOTACIDSAFE only for an external call that is short and does not block. In the final retry of a transaction, the process holds the database critical sections while the external call runs, so no other process can update those databases until the external call returns. An external call that blocks therefore holds up all updates to those databases. If the external call waits for another process that is itself waiting to update one of those databases, neither process can proceed.
+Declare TPACIDSAFE only for an external call that is short and does not block. In the final retry of a transaction, the process holds the database critical sections while the external call runs, so no other process can update those databases until the external call returns. An external call that blocks therefore holds up all updates to those databases. If the external call waits for another process that is itself waiting to update one of those databases, neither process can proceed.
 
 An entry can specify both keywords, in either order, separated by spaces or tabs, for example:
 
 .. code-block:: none
 
-   getdate: ydb_long_t getdate(I:ydb_long_t): SIGSAFE TPNOTACIDSAFE
+   getdate: ydb_long_t getdate(I:ydb_long_t): SIGSAFE TPACIDSAFE
 
 entryref is an M entryref, return-value is one of the legal types listed below, and parameters are in the format:
 
