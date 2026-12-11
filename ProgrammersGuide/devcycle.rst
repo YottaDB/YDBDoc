@@ -480,7 +480,7 @@ The compiler checks M code for syntax errors and displays error messages on the 
 
 You can generate a listing file containing the compile results by including the -list qualifier as a modifier to the argument to the ZLINK command in Direct Mode. This can also be done by redirecting the compiler messages to a file by adding >filename 2>&1 to the yottadb command when compiling a program from the shell. See :ref:`compile-from-shell` for an explanation of the M command describing -list, and other valid qualifiers for the M and ZLINK commands.
 
-The compiler stops processing a routine line when it detects an error on that line. Under most conditions the compiler continues processing the remaining routine lines. This allows the compiler to produce a more complete error analysis of the routine and to generate code that may have valid executable paths. The compiler does not report multiple syntax errors on the same line. When it detects more than 127 syntax errors in a source file, the compiler ceases to process the file.
+The compiler stops processing a routine line when it detects an error on that line. Under most conditions the compiler continues processing the remaining routine lines. This allows the compiler to produce a more complete error analysis of the routine and to generate code that may have valid executable paths. The compiler does not report multiple syntax errors on the same line. The compiler processes every line of a source file, however many lines have syntax errors.
 
 ++++++++++++++++++++++++++++
 Compiling from YottaDB
