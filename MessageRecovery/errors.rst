@@ -14333,9 +14333,9 @@ TLSHANDSHAKE
 
 TLSHANDSHAKE, Connection to remote side using TLS/SSL protocol failed
 
-Run Time/MUPIP Error: This indicates that an attempt to establish SSL/TLS connection failed.
+Run Time/MUPIP Error/Warning: This indicates that an attempt to establish SSL/TLS connection failed. A replication server issues TLSHANDSHAKE as a warning, rather than an error, when it is permitted to fall back to plaintext communication (by `PLAINTEXTFALLBACK <../AdminOpsGuide/dbrepl.html#no-plaintextfallback>`_ or the `plaintext-fallback <../AdminOpsGuide/tls.html#plaintext-fallback>`_ configuration file option), or when a Receiver Server configured with `post-handshake-fallback <../AdminOpsGuide/tls.html#post-handshake-fallback>`_ fails to negotiate post-handshake authentication with a Source Server that does not support it. In the latter case, the Receiver Server closes the connection, and accepts the next connection without SSL_VERIFY_POST_HANDSHAKE.
 
-Action: Review the following TEXT message from the plug-in for additional diagnostic information, and adjust the environment accordingly.
+Action: Review the following TEXT message from the plug-in for additional diagnostic information, and adjust the environment accordingly. If the message is a warning, consider configuring the replication servers to establish a TLS connection without falling back.
 
 ------------------
 TLSINIT

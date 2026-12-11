@@ -163,6 +163,14 @@ Since the TLS plugin reads the configuration file, the plaintext-fallback option
 
 YottaDB applies plaintext-fallback only to replication servers, and ignores it for SOCKET devices, because the fallback is part of the replication protocol. An application using SOCKET devices can achieve a similar result by checking `$DEVICE <../ProgrammersGuide/isv.html#device>`_ for the reason a TLS connection failed and reacting appropriately. For more information, refer to WRITE /TLS in the `WRITE Command <../ProgrammersGuide/ioproc.html#write-command>`_ section of the M Programmer's Guide.
 
+++++++++++++++++++++++++
+post-handshake-fallback
+++++++++++++++++++++++++
+
+Takes an integer value. A positive value enables a Receiver Server whose verify-mode specifies SSL_VERIFY_POST_HANDSHAKE to temporarily drop SSL_VERIFY_POST_HANDSHAKE when a TLS handshake with the Source Server fails because the Source Server does not support post-handshake authentication, for example, because it is misconfigured or runs an earlier release. The Receiver Server issues `TLSHANDSHAKE <../MessageRecovery/errors.html#tlshandshake>`_ as a warning, closes the connection, and accepts the next connection without SSL_VERIFY_POST_HANDSHAKE. After the next successful connection, it restores SSL_VERIFY_POST_HANDSHAKE for subsequent connections. As a result, the Receiver Server periodically issues TLSHANDSHAKE warnings until the Source Server supports post-handshake authentication. Zero or a negative value disables post-handshake-fallback. A post-handshake-fallback specified at the tls level applies to all tlsids; one specified in a tlsid section overrides the tls level value for that tlsid, whether to enable or disable fallback.
+
+YottaDB applies post-handshake-fallback only to Receiver Servers, and ignores it for Source Servers and SOCKET devices. An application using SOCKET devices can achieve a similar result by checking `$DEVICE <../ProgrammersGuide/isv.html#device>`_ for the reason a TLS connection failed and reacting appropriately.
+
 ++++++++++++++
 session-id-hex
 ++++++++++++++
@@ -212,9 +220,11 @@ verify-mode
 
 The verify-mode option specifies how OpenSSL verifies certificates. If no verify-mode is specified, it defaults to SSL_VERIFY_PEER, except for the Receiver Server, which defaults to SSL_VERIFY_PEER:SSL_VERIFY_FAIL_IF_NO_PEER_CERT. SSL_VERIFY_PEER has three additional flags which modify verification only for the server role: SSL_VERIFY_CLIENT_ONCE, SSL_VERIFY_FAIL_IF_NO_PEER_CERT, and SSL_VERIFY_POST_HANDSHAKE. These flags may be added to the option string using the colon (:) delimiter.
 
-The additional flags may also be set for the client role, where they are ignored. Note that a client with SSL_VERIFY_PEER set always offers post-handshake authentication; it is up to the server to request and validate it.
+A verify-mode that specifies any of the additional flags must also specify SSL_VERIFY_PEER. YottaDB rejects a verify-mode that does not, with a `TLSINIT <../MessageRecovery/errors.html#tlsinit>`_ error for a verify-mode at the tls level, or a `TLSCONVSOCK <../MessageRecovery/errors.html#tlsconvsock>`_ error, when a process reads the configuration for its tlsid, for a verify-mode in a tlsid section. Review any existing configuration that specifies, for example, SSL_VERIFY_FAIL_IF_NO_PEER_CERT without SSL_VERIFY_PEER.
 
-SSL_VERIFY_POST_HANDSHAKE requires TLSv1.3 and OpenSSL 1.1.1 or later; specifying it with an earlier OpenSSL results in an error.
+Provided SSL_VERIFY_PEER is also specified, the additional flags may also be set for the client role, where they are ignored. This allows client mode and server mode processes to share a configuration. Note that a client with SSL_VERIFY_PEER set always offers post-handshake authentication; it is up to the server to request and validate it.
+
+SSL_VERIFY_POST_HANDSHAKE requires TLSv1.3 and OpenSSL 1.1.1 or later; specifying it with an earlier OpenSSL results in an error. For replication to use post-handshake authentication, the verify-mode in effect for the Receiver Server's tlsid must specify both SSL_VERIFY_PEER and SSL_VERIFY_POST_HANDSHAKE. To allow a Receiver Server so configured to connect to a Source Server that does not support post-handshake authentication, see `post-handshake-fallback`_.
 
 See the man page for SSL_set_verify for details.
 
