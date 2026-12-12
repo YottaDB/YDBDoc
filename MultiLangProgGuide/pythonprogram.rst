@@ -472,6 +472,38 @@ As a wrapper for the C function :ref:`ydb-data-s-st-fn`, :code:`data()` returns 
     print(yottadb.data("mylocal", ("sub1", "sub2", "sub3"))) # Prints 1
     print(yottadb.data("mylocal", ("sub1", "sub2"))) # Prints 11
 
+++++++++++++++++++++++
+Python delete_except()
+++++++++++++++++++++++
+
+.. code-block:: python
+
+    def delete_except(lvns: Tuple[AnyStr, Node] = ()) -> None
+
+As a wrapper for the C function :ref:`ydb-delete-excl-s-st-fn`, :code:`delete_except()` deletes the trees of all local variables except those whose names are in :code:`lvns`. Global variables are not affected.
+
+- Each element of :code:`lvns` is either a local variable name or a :code:`Node` object. For a :code:`Node` object, the name of its variable is used and its subscripts are ignored, so the entire tree of that local variable is kept.
+- If :code:`lvns` is omitted or empty, all local variables are deleted.
+- If :code:`lvns` has more than :code:`yottadb.YDB_MAX_NAMES` elements, or a name is longer than :code:`yottadb.YDB_MAX_IDENT`, the function raises a :code:`ValueError` exception.
+- If the underlying :ref:`ydb-delete-excl-s-st-fn` call returns an error, the function raises an exception containing the error code and message.
+
+As mixing M and Python application code in the same process is supported, make sure you understand what (sub)trees are being deleted when you use :code:`delete_except()`.
+
+.. code-block:: python
+
+    yottadb.set("mylocal1", value="a")
+    yottadb.set("mylocal2", ("sub1",), "b")
+    yottadb.set("mylocal3", value="c")
+    yottadb.set("^myglobal", value="d")
+    yottadb.delete_except(("mylocal1", yottadb.Node("mylocal2", ("sub1",))))
+    print(yottadb.get("mylocal1"))  # Prints b'a'
+    print(yottadb.get("mylocal2", ("sub1",)))  # Prints b'b'
+    print(yottadb.get("mylocal3"))  # Prints None
+    print(yottadb.get("^myglobal"))  # Prints b'd'
+    yottadb.delete_except()
+    print(yottadb.get("mylocal1"))  # Prints None
+    print(yottadb.get("mylocal2", ("sub1",)))  # Prints None
+
 ++++++++++++++++++++
 Python delete_node()
 ++++++++++++++++++++
