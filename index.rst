@@ -13,24 +13,15 @@
 YottaDB Documentation
 #####################
 
-.. raw:: html
+.. The redirect from https://docs.yottadb.com/ and https://docs.yottadb.net/ to
+   the YottaDB web site is in shared/_templates/layout.html, so that it runs at
+   the top of <head>.
 
-    <meta name="YottaDB" content="YottaDB">
-    <meta name="google-site-verification" content="I3Mg2nC3h0fA2uqBPalX5xQkeEokPQX9HrAVQ8gAMOk" />
-    <meta name="msvalidate.01" content="A2A1A51DA5873E313EBAE3C9C59F52B3" />
-    <meta name="yandex-verification" content="7c677ac407a65b34" />
-    <script>
-            const curr_url = window.location.href;
-            let redirect_url = "";
-            if (curr_url.includes(".net")){
-                    redirect_url = "https://yottadb.net/resources/documentation/"
-            } else if (curr_url.includes(".com")) {
-                    redirect_url = "https://yottadb.com/resources/documentation/"
-            }
-            if ("" !== redirect_url) {
-                    location.replace(redirect_url);
-            }
-    </script>
+.. meta::
+   :YottaDB: YottaDB
+   :google-site-verification: I3Mg2nC3h0fA2uqBPalX5xQkeEokPQX9HrAVQ8gAMOk
+   :msvalidate.01: A2A1A51DA5873E313EBAE3C9C59F52B3
+   :yandex-verification: 7c677ac407a65b34
 
 Releases
 ========

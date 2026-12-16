@@ -1,0 +1,37 @@
+{#
+ ###############################################################
+ #                                                             #
+ # Copyright (c) 2026 YottaDB LLC and/or its subsidiaries.     #
+ # All rights reserved.                                        #
+ #                                                             #
+ #     This source code contains the intellectual property     #
+ #     of its copyright holder(s), and is made available       #
+ #     under a license.  If you do not know the terms of       #
+ #     the license, please stop and do not read further.       #
+ #                                                             #
+ ###############################################################
+#}
+{#
+  On the published site, send visitors to the top-level documentation page from
+  the YottaDB web site. The script goes at the top of <head>, ahead of the theme's
+  stylesheets and scripts, so that the browser redirects without first loading
+  them. It is a script rather than a server redirect so that tools like wget can
+  still copy the documentation, and it checks the exact host name so that a local
+  copy (e.g., file:///.../docs.yottadb.com/index.html) does not redirect.
+#}
+{% extends "!layout.html" %}
+{%- block htmltitle %}
+  {%- if pagename == "index" %}
+  <script>
+    switch (window.location.hostname) {
+      case "docs.yottadb.com":
+        location.replace("https://yottadb.com/resources/documentation/");
+        break;
+      case "docs.yottadb.net":
+        location.replace("https://yottadb.net/resources/documentation/");
+        break;
+    }
+  </script>
+  {%- endif %}
+  {{ super() }}
+{%- endblock %}
