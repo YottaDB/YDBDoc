@@ -1469,6 +1469,9 @@ Setting up an A -> P replication configuration with empty databases
 
    BACKUP COMPLETED.
 
+.. note::
+   While a backup of the replication instance file helps start replication on P, it does not take the place of a backup of the database on A. If A has any updates by the time you set up P, use a database backup/restore, or an extract/load, from A to P so that P starts with all of the data on A.
+
 **On P**:
 
 * Source the environment variable.
@@ -1486,11 +1489,13 @@ Setting up an A -> P replication configuration with empty databases
    i.e.
     mupip replicate -instance_create -supplementary -name=P
 
-* Start the passive Source Server and the Receiver Server and the Update Process with
+* Start the passive Source Server with the -updok qualifier.
+
+* Start the Receiver Server and the Update Process with:
 
 .. code-block:: bash
 
-  -updateresync="/path/to/bkup_orig_repl_inst_file" -initialize.
+   -updateresync="/path/to/bkup_orig_repl_inst_file" -initialize
 
 **Use the -updateresync -initialize qualifiers only once.**
 
@@ -3931,13 +3936,13 @@ Example:
      ; to specify which logfile to use
        set:log="" log="log.out"
      set EOL=$C(10)
-     open log:newve:sion
+     open log:newversion
      use $principal:nowrap
      for  do
      . use $principal
      . read extrRec
      . if $zeof halt
-     . set rectype=$piece(extrRec,"",1)
+     . set rectype=$piece(extrRec,"\",1)
      . if rectype'=EOT do
      .. if rectype'=TSTART set filtrOut=extrRec_EOL
      .. else  do
@@ -4040,10 +4045,13 @@ Specifies whether the replication server is permitted to fallback to plaintext c
 -RENEGotiate_interval=<minutes>
 *********************************
 
-Specifies the approximate time in minutes to wait before attempting to perform a TLS renegotiation. The default RENEGOTIATE_INTERVAL is a little over 120 minutes, and the minimum is one minute. The `MUPIP REPLICATE SOURCE JNLPOOL SHOW <#mupip-replic-show>`_ command shows the time at which the next TLS renegotiation is scheduled, and how many such renegotiations have occurred thus far for a given secondary instance connection. As renegotiation requires the replication pipeline to be temporarily flushed, followed by the actual renegotiation, TLS renegotiation can cause momentary spikes in the replication backlog.
+Specifies the approximate time in minutes to wait before attempting to perform a TLS renegotiation. The default RENEGOTIATE_INTERVAL is a little over 120 minutes, and the minimum is one minute. Effective release `r2.08 <https://gitlab.com/YottaDB/DB/YDB/-/tags/r2.08>`_, the maximum is 35791394 minutes (about 68 years), and MUPIP rejects a larger value with the error ``RENEGOTIATE_INTERVAL [<n>] (in minutes) cannot be greater than [35791394]``, and does not start the Source Server. Earlier releases mishandle a value above 35791394. Depending on the value, the Source Server renegotiates at a much shorter interval than specified; or, in releases r2.00 through r2.06, MUPIP reports that RENEGOTIATE_INTERVAL cannot be less than HEARTBEAT_PERIOD and does not start the Source Server; or, in releases before r2.00, the Source Server never renegotiates. A value of zero (0) means that the Source Server never attempts a renegotiation. YottaDB releases r2.00 through r2.06 do not accept zero: MUPIP reports that RENEGOTIATE_INTERVAL cannot be less than HEARTBEAT_PERIOD, and does not start the Source Server. The `MUPIP REPLICATE SOURCE JNLPOOL SHOW <#mupip-replic-show>`_ command shows the time at which the next TLS renegotiation is scheduled, and how many such renegotiations have occurred thus far for a given secondary instance connection. As renegotiation requires the replication pipeline to be temporarily flushed, followed by the actual renegotiation, TLS renegotiation can cause momentary spikes in the replication backlog.
 
 .. note::
    TLSv1.3 introduces a number of protocol changes. The concept of renegotiation was removed. As a result, when using TLS v1.3, this qualifier takes on a different meaning. YottaDB used TLSv1.2 renegotiation to ensure appropriate refresh of session keys (for rationale, see `Luykx, A. and K. Paterson, "Limits on Authenticated Encryption Use in TLS", 2016 <https://eprint.iacr.org/2024/051.pdf>`_. As a result, YottaDB uses the term "renegotiation" for `SOCKET <../ProgrammersGuide/ioproc.html#using-sckt-devs>`_ devices where the mode is SERVER and RENEGOTIATE_INTERVAL specifies the frequency of renegotiation during database replication. For TLSv1.3 sessions, the YottaDB encryption plugin treats the "renegotiation" as a request to update the session keys.
+
+.. note::
+   OpenSSL 3.0 and later versions by default do not allow client-initiated TLSv1.2 renegotiation requests due to potential DoS attacks. In replication, the Source Server is the TLS client and initiates renegotiation, so the Receiver Server must allow client-initiated renegotiation. Effective release `r2.02 <https://gitlab.com/YottaDB/DB/YDB/-/tags/r2.02>`_, the Receiver Server asks its encryption plugin to allow such renegotiation, and the plugin does so. A plugin built with a version of OpenSSL before 3.0 allows such renegotiation in any release. Therefore, when a connection uses TLSv1.2, and the Receiver Server runs a YottaDB release before r2.02 with a plugin built with OpenSSL 3.0 or later, the first renegotiation fails with a `TLSRENEGOTIATE <../MessageRecovery/errors.html#tlsrenegotiate>`_ error, and the Source Server exits. A connection uses TLSv1.3 unless one side does not support it or its TLS configuration disables it, and with TLSv1.3 a renegotiation is an update of the session keys, which this limitation does not affect. To replicate over TLSv1.2 to such a Receiver Server, start the Source Server with RENEGOTIATE_INTERVAL=0, or, if the Source Server runs r2.00 through r2.06, which do not accept zero, with a large value such as RENEGOTIATE_INTERVAL=525600 (one year). This limitation only affects database replication, and not SOCKET devices.
 
 ++++++++++++++++++++++++++++++++++++++++++++++
 Shutting Down the Source Server
@@ -4503,6 +4511,8 @@ The square brackets [] denote an optional qualifier group. The optional and mand
 | :ref:`connection-qual`                                            | `[-cmplvl=<compression_level>] <#cmplvl-n>`_                                      |
 |                                                                   |                                                                                   |
 |                                                                   | -listenport=<port number>                                                         |
+|                                                                   |                                                                                   |
+|                                                                   | [-[no]{send|recv}buffsize[=n]]                                                    |
 +-------------------------------------------------------------------+-----------------------------------------------------------------------------------+
 | :ref:`logfile-management-qual`                                    | -log=<log file name>                                                              |
 |                                                                   |                                                                                   |
@@ -4564,6 +4574,12 @@ Connection Qualifiers
    -listenport=<port number>
 
 Specifies the TCP port number at which the Receiver Server will listen for incoming connections from a Source Server. Note that the current implementation of the Receiver Server does not support machines with multiple IP addresses.
+
+.. code-block:: bash
+
+   -[no]{send|recv}buffsize[=n]
+
+Specifies the desired minimum TCP send and/or receive buffer sizes of the socket that the Receiver Server uses for replication, or with the NO form, that the Receiver Server should not set the buffer sizes. The qualifier has the same meaning for the Receiver Server as it does for the Source Server; see `-[no]{send|recv}buffsize[=n] <#no-send-recv-buffsize-n>`_. This qualifier may only be passed to a START command.
 
 .. _logfile-management-qual:
 

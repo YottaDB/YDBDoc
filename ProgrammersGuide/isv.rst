@@ -1039,16 +1039,16 @@ When the integer byte value specified in a SET $ZMALLOCLIM=intexpr or by the env
 $ZMAXTPTIME
 ------------------
 
-$ZMAXTPTI[ME] contains an integer value indicating the time duration, in seconds, YottaDB should wait for the completion of all activities fenced by the current transaction's outermost TSTART/TCOMMIT pair.
+$ZMAXTPTI[ME] contains the time duration, in seconds to millisecond resolution (three digits after the decimal point), that YottaDB should wait for the completion of all activities fenced by the current transaction's outermost TSTART/TCOMMIT pair. Its value ranges from 0 to 60 seconds.
 
-$ZMAXTPTIME can be SET but cannot be NEWed.
+$ZMAXTPTIME can be SET but cannot be NEWed. YottaDB rounds a value that is SET to millisecond resolution. A SET of $ZMAXTPTIME to a value outside the valid range, that is, a negative value or a value greater than 60 seconds, leaves the current value unchanged.
 
-$ZMAXTPTIME takes its value from the environment variable ydb_maxtptime. If ydb_maxtptime is not defined, the initial value of $ZMAXTPTIME is zero (0) seconds which indicates "no timeout" (unlimited time). The value of $ZMAXTPTIME when a transaction's outermost TSTART operation executes determines the timeout setting for that transaction.
+$ZMAXTPTIME takes its initial value from the environment variable `ydb_maxtptime <../AdminOpsGuide/basicops.html#ydb-maxtptime>`_. If ydb_maxtptime is not defined, or specifies a value outside the valid range, the initial value of $ZMAXTPTIME is zero (0) seconds which indicates "no timeout" (unlimited time). The value of $ZMAXTPTIME when a transaction's outermost TSTART operation executes determines the timeout setting for that transaction.
 
 When a $ZMAXTPTIME expires, YottaDB executes the $ETRAP/$ZTRAP exception handler currently in effect.
 
 .. note::
-   Negative values of $ZMAXTPTIME are also treated as "no timeout". Timeouts apply to the outermost transaction, that is, when transactions are nested and a timeout specified by $ZMAXTPTIME occurs, nested transactions are all rolled back to the outermost transaction.
+   Timeouts apply to the outermost transaction, that is, when transactions are nested and a timeout specified by $ZMAXTPTIME occurs, nested transactions are all rolled back to the outermost transaction.
 
 Example:
 

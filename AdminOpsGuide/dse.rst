@@ -1,6 +1,6 @@
 .. ###############################################################
 .. #                                                             #
-.. # Copyright (c) 2017-2025 YottaDB LLC and/or its subsidiaries.#
+.. # Copyright (c) 2017-2026 YottaDB LLC and/or its subsidiaries.#
 .. # All rights reserved.                                        #
 .. #                                                             #
 .. # Portions Copyright (c) Fidelity National                    #
@@ -551,8 +551,8 @@ Qualifiers of CACHE
 
 Resets the cache of a database having BG access method to a "clean" state.
 
-* With -ALL specified, DSE includes all region of the current global directory for cache recovery.
-* Attempt DSE CACHE -RECOVER only if a DSE CACHE -VERIFY commands reports the cache is "NOT clean".
+* With -ALL specified, DSE includes all regions of the current global directory for cache recovery.
+* Attempt DSE CACHE -RECOVER only if a DSE CACHE -VERIFY command reports that the cache is "NOT clean".
 
 ^^^^^^^^^^
 [-]-SH[OW]

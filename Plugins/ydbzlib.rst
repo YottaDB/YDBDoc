@@ -1,6 +1,6 @@
 .. ###############################################################
 .. #                                                             #
-.. # Copyright (c) 2021-2024 YottaDB LLC and/or its subsidiaries.#
+.. # Copyright (c) 2021-2026 YottaDB LLC and/or its subsidiaries.#
 .. # All rights reserved.                                        #
 .. #                                                             #
 .. # Portions Copyright (c) Fidelity National                    #
@@ -86,6 +86,8 @@ As a YottaDB plugin, YDBZlib requires YottaDB. Install YottaDB and YDBZlib toget
    sudo ./ydbinstall.sh --utf8 --zlib
 
 Omit the ``--utf8`` option if you do not want UTF-8 support installed. If you already have YottaDB installed, use ``sudo $ydb_dist/ydbinstall --zlib --plugins-only --overwrite-existing`` to install or reinstall the YDBZlib plugin without reinstalling YottaDB.
+
+Effective release `r2.08 <https://gitlab.com/YottaDB/DB/YDB/-/tags/r2.08>`_, ydbinstall installs the YDBZlib M code as the shared library ``_ydbzlib.so`` in the ``plugin/o`` sub-directory, and, if YottaDB is installed with UTF-8 support, a UTF-8 version in the ``plugin/o/utf8`` sub-directory. Previously, it installed the M code as ``_ZLIB.o`` object files, as in the installation from source described below.
 
 --------------------------
 Installation from Source

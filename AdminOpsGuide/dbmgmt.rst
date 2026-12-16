@@ -180,11 +180,13 @@ CREATE
 
 Creates and initializes database files using the information in the Global Directory file specified by :ref:`$ydb_gbldir <ydb-gbldir>`. If a file already exists for any segment, MUPIP CREATE takes no action for that segment.
 
+MUPIP CREATE gives a new database file permissions based on the umask of the process (for example, 0664 with a umask of 002). Before release r2.08, new database files always had 0666 permissions regardless of the umask.
+
 The format of the CREATE command is:
 
 .. code-block:: none
 
-   cr[eate] [[-]-[no]v6] [[-]-r[egion]=region-name | [-]-r[egion] region name]
+   cre[ate] [[-]-[no]v6] [[-]-r[egion]=region-name | [-]-r[egion] region name]
 
 The single optional ``[-]-region`` qualifier specifies a region for which to create a database file.
 
@@ -686,7 +688,7 @@ The format of the MUPIP FREEZE command is:
 
 .. code-block:: none
 
-   F[REEZE] {[-]-OF[F] [[-]-OV[ERRIDE]]|[-]-ON [[[-]-ONL[INE] [[-]-[NO]AUTORELEASE]] | [[-]-NOONL[INE]] [[-]-R[ECORD]]]} region-list
+   FR[EEZE] {[-]-OF[F] [[-]-OV[ERRIDE]]|[-]-ON [[[-]-ONL[INE] [[-]-[NO]AUTORELEASE]] | [[-]-NOONL[INE]] [[-]-R[ECORD]]]} region-list
 
 * The region-list identifies the target of the FREEZE. region-list may specify more than one region of the current global directory in a list. Regions are case-insensitive, separated by a comma, and wildcards can be used to specify them. Any region-name may include the wildcard characters * and % (remember to escape them to protect them from inappropriate expansion by the shell). Any region name expansion occurs in M (ASCII) collation order.
 
@@ -1918,7 +1920,7 @@ The format of the RESTORE command is:
 
 .. code-block:: none
 
-   RE[STORE] [[-]-NET[TIMEOUT]] [[-]-[NO]E[XTEND]] file-name bytestrm-bkup-list
+   RES[TORE] [[-]-NET[TIMEOUT]] [[-]-[NO]E[XTEND]] file-name bytestrm-bkup-list
 
 
 * file-name identifies the name of the database file that RESTORE uses as a starting point.
@@ -2241,7 +2243,7 @@ Examines or loads trigger definitions. The format of the MUPIP TRIGGER command i
 
 .. code-block:: none
 
-   TRIGGER {[-]-STDIN|[-]-TRIG[GERFILE]=<trigger_definitions_file>
+   T[RIGGER] {[-]-STDIN|[-]-TRIG[GERFILE]=<trigger_definitions_file>
    [[-]-NOPR[OMPT]]|[[-]-SELE[CT][=name-list|*][[-]-STDOUT|<select-output-file>]|[-]-UPGRADE}
 
 Before you run the MUPIP TRIGGER command:
@@ -2545,7 +2547,7 @@ The format of the MUPIP UPGRADE command is:
 
 .. code-block:: bash
 
-   UP[GRADE] [[-]-FILE file-name | [[-]-REGION] region-list]
+   U[PGRADE] [[-]-FILE file-name | [[-]-REGION] region-list]
 
   * Relocates blocks to make space for an expanded master bit map
   * Removes global names without any data, so called "dead" globals
@@ -2589,7 +2591,7 @@ MUPIP Command Summary
 |                                      |                                             | * T[RANSACTION=hexa;transaction_number]                                                  | N                 |
 |                                      |                                             | * VERBOSE                                                                                | N                 |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
-| CR[EATE]                             | \-                                          | * R[EGION]=region-name \| R[EGION] region-name                                           | N.A.              |
+| CRE[ATE]                             | \-                                          | * R[EGION]=region-name \| R[EGION] region-name                                           | N.A.              |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
 | DU[MPFHEAD]                          | file-name or region-list                    | * \-                                                                                     | N                 |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
@@ -2609,7 +2611,7 @@ MUPIP Command Summary
 |                                      |                                             | * O[CHSET]=character-set                                                                 | N                 |
 |                                      |                                             | * R[EGION]=region-list \| [R[EGION] region-name                                          | N                 |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
-| F[REEZE]                             | region-list                                 | * DBG                                                                                    | N                 |
+| FR[EEZE]                             | region-list                                 | * DBG                                                                                    | N                 |
 |                                      |                                             | * OF[F] [OV[ERRIDE]]                                                                     | N                 |
 |                                      |                                             | * ON [[NO]ONL[INE] [[NO]A[UTORELEASE]] [R[ECORD]]]                                       | N                 |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
@@ -2617,9 +2619,9 @@ MUPIP Command Summary
 |                                      |                                             | * J[NLPOOL]                                                                              | N                 |
 |                                      |                                             | * R[ECVPOOL]                                                                             | N                 |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
-| H[ELP]                               | command-option                              | * \-                                                                                     | N                 |
+| HE[LP]                               | command-option                              | * \-                                                                                     | N                 |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
-| I[NTEG]                              | File-name or region-list                    | * A[DJACENCY]=integer                                                                    | N                 |
+| INTE[G]                              | File-name or region-list                    | * A[DJACENCY]=integer                                                                    | N                 |
 |                                      |                                             | * BL[OCK]=hexa;block-number                                                              | N                 |
 |                                      |                                             | * BR[IEF]                                                                                | N                 |
 |                                      |                                             | * DBG                                                                                    | N                 |
@@ -2637,7 +2639,7 @@ MUPIP Command Summary
 |                                      |                                             | * TN[_RESET]                                                                             | Y                 |
 |                                      |                                             | * [NO]TR[ANSACTION][=integer]                                                            | N                 |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
-| IN[TRPT]                             | process id                                  |                                                                                          | N.A.              |
+| INTR[PT]                             | process id                                  |                                                                                          | N.A.              |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
 | J[OURNAL]                            | file-name                                   | * EX[TRACT][=file-specification|-stdout]                                                 | N                 |
 |                                      |                                             | * REC[OVER] | RO[LLBACK]                                                                 | N                 |
@@ -2676,14 +2678,16 @@ MUPIP Command Summary
 |                                      |                                             | * S[OURCE]                                                                               | N                 |
 |                                      |                                             | * UPDA[TEPROC]                                                                           | N                 |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
-| RE[STORE]                            | file-name or file-list                      | * [NO]E[XTEND]                                                                           | Y                 |
+| RES[TORE]                            | file-name or file-list                      | * [NO]E[XTEND]                                                                           | Y                 |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
 | RU[NDOWN]                            | file-name or region-name                    | * F[ILE]                                                                                 | Y                 |
 |                                      |                                             | * R[EGION]                                                                               | N                 |
 |                                      |                                             | * RELINKCTL [dir]                                                                        | N                 |
 |                                      |                                             | * OVERRIDE                                                                               | N                 |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
-| SE[T]                                | file-name or region-name                    | * SE[T] {FI[LE] file-name|JN[LFILE] journal-file-name|REG[ION] region-list|              | N                 |
+| SEM[APHORE]                          | semaphore-id-list                           | * \-                                                                                     | N.A.              |
++--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
+| SET                                  | file-name or region-name                    | * SET {FI[LE] file-name|JN[LFILE] journal-file-name|REG[ION] region-list|                | N                 |
 |                                      |                                             |   \REP[LICATION]={ON|OFF}}                                                               | N                 |
 |                                      |                                             | * AC[CESS_METHOD]={BG|MM}                                                                | Y                 |
 |                                      |                                             | * [NO]AS[YNCIO]                                                                          | Y                 |
@@ -2726,12 +2730,12 @@ MUPIP Command Summary
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
 | ST[OP]                               | process-id                                  | * process-id                                                                             | N.A.              |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
-| TRIGGER                              | \-                                          | * TRIG[GERFILE]=<trigger_definitions_file>                                               | N                 |
+| T[RIGGER]                            | \-                                          | * TRIG[GERFILE]=<trigger_definitions_file>                                               | N                 |
 |                                      |                                             | * NOPR[OMPT]                                                                             | N                 |
 |                                      |                                             | * SELE[CT][=name-list|*][<select-output-file>]                                           | N                 |
 |                                      |                                             | * UPGRADE                                                                                | N                 |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
-| UP[GRADE]                            | file-name                                   | * \-                                                                                     | Y                 |
+| U[PGRADE]                            | file-name                                   | * \-                                                                                     | Y                 |
 +--------------------------------------+---------------------------------------------+------------------------------------------------------------------------------------------+-------------------+
 
 The following table summarizes the qualifiers.

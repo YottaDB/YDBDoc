@@ -86,7 +86,7 @@ or
 
 Enabling or disabling journaling requires stand alone access to the database. Turning journaling on and off can be done when the database is in use. See :ref:`set-action-qualifiers` for more information about options and settings.
 
-Note: Whenever YottaDB implicitly turns off journaling due to run-time conditions such as no available disk space or no authorization for a process attempting to auto-switch a journal file (and so on) , it produces an error with accompanying messages to alert operation staff. YottaDB on selected platforms can encrypt data in database and journal files. Encryption protects against unauthorized access to data by an unauthorized process which is able to access disk files, that is, encryption protects data at rest (DAR). Rather than build encryption into YottaDB, a plug-in architecture facilitates use of your preferred encryption software. For more information, refer to `Chapter 12: "Database Encryption" <./encryption.html>`_.
+Note: Whenever YottaDB implicitly turns off journaling due to run-time conditions such as no available disk space or no authorization for a process attempting to auto-switch a journal file (and so on), it produces an error with accompanying messages to alert operation staff. When journaling turns off, whether because of an explicit operator command or because of a problem with the journaling environment, the journal records have a discontinuity. Such a gap in journal records creates a barrier to recovery, replication and rollback, and with it a potential need for mitigating action, such as a backup or a refresh of one or more replicating instances, depending on the cause of the gap and the risk profile of the affected environment. YottaDB on selected platforms can encrypt data in database and journal files. Encryption protects against unauthorized access to data by an unauthorized process which is able to access disk files, that is, encryption protects data at rest (DAR). Rather than build encryption into YottaDB, a plug-in architecture facilitates use of your preferred encryption software. For more information, refer to `Chapter 12: "Database Encryption" <./encryption.html>`_.
 
 ++++++++++++++++++++++++++++++++++
 Recovery from a Journal File
@@ -462,7 +462,7 @@ The format for the MUPIP SET command is:
 
 .. code-block:: none
 
-   MUPIP SE[T] -qualifier... {-F[ILE] file-name|-JN[LFILE journal-file|-REG[ION] region-list}
+   MUPIP SET -qualifier... {-F[ILE] file-name|-JN[LFILE journal-file|-REG[ION] region-list}
 
 The file-specification, journal file specification or region-list identifies the target of the SET. The region-list comprises of case-insensitive region-names separated by commas (,).
 
@@ -726,7 +726,7 @@ With EXTENSION=0, YottaDB checks for free space on the file system two times - T
 
 As UNIX file systems use lazy allocation schemes, allocation and extension values do not result in physical disk block allocation for the journal file.
 
-The default EXTENSION value is 2048 blocks. The minimum EXTENSION is zero (0) blocks and the maximum is 1073741823 (one less than 1 giga) blocks.
+The default EXTENSION value is 2048 blocks. The minimum EXTENSION is zero (0) blocks and the maximum is 8,388,607 blocks, which is enough to take a journal file to its maximum size.
 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 F[ILENAME]=journal_filename

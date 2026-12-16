@@ -16,7 +16,7 @@ The format of the SET command is:
 
 .. code-block:: none
 
-   SE[T] {[-]-FI[LE] file-name | [-]-JN[LFILE] journal-file-name | [-]-REG[ION] region-list}
+   SET {[-]-FI[LE] file-name | [-]-JN[LFILE] journal-file-name | [-]-REG[ION] region-list}
     [-]-AC[CESS_METHOD]={BG|MM}
     [-]-[NO]AS[YNCIO]
     [-]-[NO]DE[FER_TIME][=seconds]

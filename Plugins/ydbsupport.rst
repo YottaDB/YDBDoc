@@ -1,6 +1,6 @@
 .. ###############################################################
 .. #                                                             #
-.. # Copyright (c) 2024-2025 YottaDB LLC and/or its subsidiaries.#
+.. # Copyright (c) 2024-2026 YottaDB LLC and/or its subsidiaries.#
 .. # All rights reserved.                                        #
 .. #                                                             #
 .. # Portions Copyright (c) Fidelity National                    #
@@ -32,6 +32,8 @@ When you contact your YottaDB support channel, they will often ask for metadata 
 - If run as root, the system metadata includes the output of the ``dmesg`` command; if run as a normal user, this is not available. Running as root also provides more diagnostic information about processes and core files.
 - In the environment variables that it captures and reports, it omits any environment variable whose name includes the case-insensitive substrings ``key``, ``passp``, or ``passw``, in order to avoid inadvertently reporting environment variables that may contain sensitive information.
 
+The script uses an M program, which the YottaDB `ydbinstall <../AdminOpsGuide/installydb.html#ydbinstall-script>`_ script installs with the ``--support`` option. Effective release `r2.08 <https://gitlab.com/YottaDB/DB/YDB/-/tags/r2.08>`_, ydbinstall installs the M program as the shared library ``_ydbsupport.so`` in the ``plugin/o`` sub-directory, and, if YottaDB is installed with UTF-8 support, a UTF-8 version in the ``plugin/o/utf8`` sub-directory. Previously, it did not install the M program.
+
 The preferred way to run the script is ``sudo -E <path_to_script>/ydb_support.sh``. The ``-E`` command line option passes the environment variables to the ``sudo`` script. Without ``sudo``, you can run it as ``<path_to_script>/ydb_support.sh`` to get metadata without ``dmesg`` output. You can use the ``-h`` / ``--help`` option for a full list of command line options:
 
 .. code:: bash
@@ -59,7 +61,7 @@ The preferred way to run the script is ``sudo -E <path_to_script>/ydb_support.sh
 
    Running as root with sudo also captures dmesg output; running as a normal user does not. When
    running with sudo, the -E option is important to capture environment variables.
-   $ 
+   $
 
 
 Here is an example of running it, as a normal user:
@@ -108,7 +110,7 @@ The directory ``/tmp/support`` contains several files:
    -rw-r--r-- 1 ydbuser ydb    125 May  7 12:07 uname.txt
    -rw-r--r-- 1 ydbuser ydb    105 May  7 12:07 zversion.txt
    -rw-r--r-- 1 ydbuser ydb    106 May  7 12:07 zyrelease.txt
-   $ 
+   $
 
 The files are as follows:
 

@@ -1,6 +1,6 @@
 .. ###############################################################
 .. #                                                             #
-.. # Copyright (c) 2017-2025 YottaDB LLC and/or its subsidiaries.#
+.. # Copyright (c) 2017-2026 YottaDB LLC and/or its subsidiaries.#
 .. # All rights reserved.                                        #
 .. #                                                             #
 .. # Portions Copyright (c) Fidelity National                    #
@@ -151,13 +151,12 @@ The file header data elements are listed as follows in alphabetical order for ea
 |                                    | The default value is 300 seconds (5 minutes). The minimum is 1 second and the maximum value is 32,767 (one less than 32K) seconds, or approximately 9.1 hours.|
 |                                    | Longer Epoch Intervals can increase run-time performance, but they can also cause longer recovery times.                                                      |
 +------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Journal Extension                  | The number of blocks used by YottaDB to determine whether sufficient space remains to support continuing journal file growth. DSE only reports this field     |
-|                                    | if journaling is ENABLED or ON.                                                                                                                               |
-|                                    | The default value is 2048 blocks. The minimum is zero (0) blocks and the maximum is 1073741823 (one less than 1 giga) blocks. In production, this value should|
-|                                    | typically be either zero (0) to disable journal extensions and rely entirely on the Journal Allocation, or it should be large. In UNIX, this value serves     |
-|                                    | largely to allow you to monitor the rate of journal file growth.                                                                                              |
-|                                    | UNIX file systems use lazy allocation so this value controls the frequency at which YottaDB checks the actual available space for journal file expansion      |
-|                                    | in order to warn when space is low.                                                                                                                           |
+| Journal Extension                  | The number of blocks used by YottaDB to determine whether sufficient space remains to support continuing journal file growth. DSE only reports this field if  |
+|                                    | journaling is ENABLED or ON. The default value is 2048 blocks. The minimum is zero (0) blocks and the maximum is 8,388,607 blocks, which is enough to take a  |
+|                                    | journal file to its maximum size. In production, this value should typically be either zero (0) to disable journal extensions and rely entirely on the        |
+|                                    | Journal Allocation, or it should be large. In UNIX, this value serves largely to allow you to monitor the rate of journal file growth. UNIX file systems use  |
+|                                    | lazy allocation so this value controls the frequency at which YottaDB checks the actual available space for journal file expansion in order to warn when      |
+|                                    | space is low.                                                                                                                                                 |
 +------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | Journal File                       | The name of the journal file. DSE only reports this field if journaling is ENABLED or ON.                                                                     |
 +------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+

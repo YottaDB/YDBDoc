@@ -4622,7 +4622,7 @@ Example:
    YDB> WRITE X
    65
 
-If a timeout occurs before YottaDB reads a character, the READ * returns a negative one (-1) in the variable.
+If a timeout occurs before YottaDB reads a character, the READ * returns a negative one (-1) in the variable. A READ * from a SOCKET device also returns -1 if the read fails, consistent with other devices and the M standard.
 
 .. code-block:: bash
 

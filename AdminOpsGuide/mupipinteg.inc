@@ -1,6 +1,6 @@
 .. ################################################################
 .. #                                                              #
-.. # Copyright (c) 2021-2025 YottaDB LLC and/or its subsidiaries. #
+.. # Copyright (c) 2021-2026 YottaDB LLC and/or its subsidiaries. #
 .. # All rights reserved.                                         #
 .. #                                                              #
 .. #     This source code contains the intellectual property      #
@@ -29,7 +29,7 @@ The format of the MUPIP INTEG command is:
 
 .. code-block:: none
 
-   I[NTEG]
+   INTE[G]
    [
     [-]-A[DJACENCY]=integer
     [-]-BL[OCK]=hexa;block-number

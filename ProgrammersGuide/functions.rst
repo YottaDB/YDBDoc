@@ -978,6 +978,7 @@ Returns the number of subscripts in a variable name. The format is:
 * The namevalue has the form of an evaluated subscripted or unsubscripted global variable.
 * $QLENGTH() returns a value which is derived from namevalue. If namevalue has the form NAME(s1, s2,..., sn), then the function returns n; if the name is unsubscripted, $QLENGTH() yields a length of zero (0).
 * $QLENGTH() only affects the naked indicator if the string in question is stored in a global variable.
+* namevalue can have `$ZYSQLNULL <isv.html#zysqlnull>`_ as a subscript or as a global variable environment, as `$NAME() <#name>`_ returns for such a name.
 
 .. _examples-of-qlength:
 
@@ -1019,6 +1020,8 @@ The format of the $QSUBSCRIPT function is:
   * 2 : for the second subscript, and so on.
 
 If the second argument selects a component that is not part of the specified name, $QSUBSCRIPT() returns an empty string ("").
+
+If the selected subscript or environment of namevalue is `$ZYSQLNULL <isv.html#zysqlnull>`_, as `$NAME() <#name>`_ returns for such a name, $QSUBSCRIPT() returns $ZYSQLNULL.
 
 +++++++++++++++++++++++++++
 Examples of $QSUBSCRIPT()
@@ -1707,11 +1710,9 @@ $VIEW() provides a means to access YottaDB environmental information. When Yotta
 | "RTNNEXT"        | routine name     | Name of the next routine in the image after the given one; "" (empty string) for routinename starts with the first routine in ASCII collating sequence and a return |
 |                  |                  | value of the empty string indicates the end of the list.                                                                                                            |
 +------------------+------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| "SPSIZE"         | none             | Returns a string with three comma separated values: Number of bytes currently allocated as process working storage: YottaDB manages this space as what is           |
-|                  |                  | commonly called a heap, and uses the term stringpool to refer to it. The YottaDB garbage collector reclaims unused space from the stringpool from time to time,     |
-|                  |                  | and YottaDB automatically expands the stringpool as needed by the application program; Number of bytes currently used by the process; Number of bytes reserved:     |
-|                  |                  | The reserved space is used to reduce the active memory usage, for example, when a process uses a large amount of memory then subsequently uses a significantly      |
-|                  |                  | reduced amount.                                                                                                                                                     |
+| "SPSIZE"         | none             | Returns a string with two comma separated values: Number of bytes currently allocated as process working storage: YottaDB manages this space as what is commonly    |
+|                  |                  | called a heap, and uses the term stringpool to refer to it. The YottaDB garbage collector reclaims unused space from the stringpool from time to time, and YottaDB  |
+|                  |                  | automatically expands the stringpool as needed by the application program; Number of bytes currently used by the process.                                           |
 +------------------+------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | "SPSIZESORT"     | none             | Performs a garbage collection, and returns a string with two comma separated integers which indicate the memory usage in bytes of the stringpool if one used        |
 |                  |                  | the unsorted and the sorted garbage                                                                                                                                 |
@@ -1787,10 +1788,12 @@ Example:
 
    YDB>write $view("GVSTAT","DEFAULT")
    SET:203,KIL:12,GET:203,DTA:2,ORD:23,ZPR:21,QRY:0,LKS:0,LKF:0,CTN:44,DRD:103,DWT:59,
-   NTW:24,NTR:55,NBW:27,NBR:138,NR0:0,NR1:0,NR2:0,NR3:0,TTW:17,TTR:5,TRB:0,TBW:32,
-   TBR:80,TR0:0,TR1:0,TR2:0,TR3:0,TR4:0,TC0:0,TC1:0,TC2:0,TC3:0,TC4:0,ZTR:7,DFL:9,
-   DFS:0,JFL:0,JFS:0,JBB:0,JFB:0,JFW:0,JRL:0,JRP:0,JRE:0,JRI:0,JRO:0,JEX:0,DEX:0,
-   CAT:35,CFE:0,CFS:0,CFT:0,CQS:0,CQT:0,CYS:0,CYT:0,BTD:13
+   NTW:24,NTR:55,NBW:27,NBR:138,NR0:0,NR1:0,NR2:0,NR3:0,TTW:17,TTR:5,TRB:0,TBW:32,TBR:80,
+   TR0:0,TR1:0,TR2:0,TR3:0,TR4:0,TC0:0,TC1:0,TC2:0,TC3:0,TC4:0,ZTR:7,DFL:9,DFS:0,JFL:0,
+   JFS:0,JBB:0,JFB:0,JFW:0,JRL:0,JRP:0,JRE:0,JRI:0,JRO:0,JEX:0,DEX:0,CAT:35,CFE:0,CFS:0,
+   CFT:0,CQS:0,CQT:0,CYS:0,CYT:0,BTD:13,WFR:0,BUS:0,BTS:0,STG:0,KTG:0,ZTG:0,DEXA:0,GLB:0,
+   JNL:0,MLK:0,PRC:0,TRX:0,ZAD:0,JOPA:0,AFRA:0,BREA:0,MLBA:0,TRGA:0,WRL:0,PRG:0,WFL:0,
+   WHE:0,JCS:0,JNS:0,WPCS:0,RCS:0,WFCS:0,GCS:0,INC:0,IDXH:0,IDXM:0
    YDB>
 
 These are statistics associated with the DEFAULT region. Refer to :ref:`zshow-info-codes` for information on the parameters.
@@ -2082,12 +2085,12 @@ The format for the $ZBITAND function is:
 
 .. code-block:: bash
 
-   YDB>
+   YDB>set BITSTRINGA=$zbitset($zbitset($zbitstr(8,0),2,1),8,1)
    ; The binary representation of A is 01000001
    YDB>Set BITSTRINGB=$zbitset($zbitset($zbitstr(8,0),2,1),7,1)
    ; The binary representation of B is 01000010
    YDB>set BITSTRINGAB=$zbitand(BITSTRINGA,BITSTRINGB)
-   YDB>for i=1:1:8 write $zbitget(BITSTRINGAB,I)
+   YDB>for i=1:1:8 write $zbitget(BITSTRINGAB,i)
    01000000
 
 This examples uses $ZBITAND to perform a bitwise AND operation on A and B.
@@ -2189,7 +2192,7 @@ Example:
 
    YDB>set BITSTRINGA=$zbitset($zbitset($zbitstr(8,0),2,1),8,1)
    ; The binary representation of A is 01000001
-   YDB>for i=1:1:8 write $zbitget(BITSTRINGA,I)
+   YDB>for i=1:1:8 write $zbitget(BITSTRINGA,i)
    01000001
    YDB>
 
@@ -2243,7 +2246,7 @@ The expression specifies the bit string whose inverted bit pattern becomes the r
 
    YDB>set BITSTRINGA=$zbitset($zbitset($zbitstr(8,0),2,1),8,1)
    ; The binary representation of A is 01000001
-   YDB>for i=1:1:8 write $zbitget($zbitnot(BITSTRINGA),I)
+   YDB>for i=1:1:8 write $zbitget($zbitnot(BITSTRINGA),i)
    10111110
    YDB>
 
@@ -2354,8 +2357,8 @@ The format for the $ZBITXOR function is:
 
    YDB>set BITSTRINGA=$zbitset($zbitset($zbitstr(8,0),2,1),8,1) ; The binary representation of A is 01000001
    YDB>set BITSTRINGB=$zbitset($zbitset($zbitstr(8,0),2,1),7,1); The binary representation of B is 01000010
-   YDB>set BITSTRINGC=$zbitor(BITSTRINGA,BITSTRINGB) ; A XOR B=00000011
-   YDB>for I=1:1:8 write $zbitget(BITSTRINGC,I)
+   YDB>set BITSTRINGC=$zbitxor(BITSTRINGA,BITSTRINGB) ; A XOR B=00000011
+   YDB>for i=1:1:8 write $zbitget(BITSTRINGC,i)
    00000011
    YDB>
 
@@ -2445,7 +2448,7 @@ The format for the $ZCOLLATE function is:
 
 .. code-block:: none
 
-   $ZCO[LLATE](glvn,intexpr[,{0|1}])
+   $ZCOL[LATE](glvn,intexpr[,{0|1}])
 
 * The subscripted or unsubscripted global or local variable name specifies the key to transform.
 * The integer expression specifies the ID of the alternative transform to use.
@@ -2842,8 +2845,8 @@ The format of the $ZFIND function is:
 
 * The first expression specifies the sequence of octets (8-bit bytes) in which $ZFIND() searches for the byte sequence.
 * The second expression specifies the byte sequence for which $ZFIND() searches.
-* The optional integer expression identifies the starting byte position for the $ZFIND() search. If this argument is missing, zero (0), or negative, $ZFIND() begins to search from the first position of the sequence of octets (8-bite bytes).
-* If $ZFIND() locates the byte sequence, it returns the position after its last byte. If the end of the byte sequence coincides with the end of the the sequence of octets (expr1), it returns an integer equal to the byte length of the expr1 plus one ($L(expr1)+1).
+* The optional integer expression identifies the starting byte position for the $ZFIND() search. If this argument is missing, zero (0), or negative, $ZFIND() begins to search from the first position of the sequence of octets (8-bit bytes).
+* If $ZFIND() locates the byte sequence, it returns the position after its last byte. If the end of the byte sequence coincides with the end of the sequence of octets (expr1), it returns an integer equal to the byte length of expr1 plus one ($ZL(expr1)+1).
 * If $ZFIND() does not locate the byte sequence, it returns zero (0).
 * $ZFIND() provides a tool to locate byte sequences. The ([) operator and the two-argument $ZLENGTH() are other tools that provide related functionality.
 
@@ -2859,7 +2862,7 @@ Example:
    4
    YDB>
 
-This example uses $ZFIND() to WRITE the position of the first occurrence of the numeric byte code 150. The return of 3 gives the position after the "found" byte.
+This example uses $ZFIND() to WRITE the position of the first occurrence of the numeric byte code 187. The return of 4 gives the position after the "found" byte.
 
 Example:
 
